@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "robotorchan-mpc"
+version = "0.1.0.dev0"
+description = "Numerical probes for research in learning-based model predictive control"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.11.4,<2"]
+
+[project.optional-dependencies]
+qp = ["osqp>=1.1,<2"]
+dev = ["build>=1.2", "pytest>=8", "ruff>=0.11"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/robotorchan_mpc"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["gp: requires the pinned robotorchan integration"]

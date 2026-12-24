@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "robotorchan-mpc"
 version = "0.1.0.dev0"
-description = "Numerical probes for research in learning-based model predictive control"
+description = "Linear prediction, plan validation and numerical probes for MPC research"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3", "scipy>=1.11.4,<2"]

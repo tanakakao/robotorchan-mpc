@@ -2,13 +2,31 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 1 research preview.** Two offline numerical probes are available. There is no MPC controller, fallback policy or live equipment interface.
+**Phase 2 research preview.** Predict linear trajectories, evaluate tracking costs, check proposed plans and advance a deterministic simulation. The controller interface is defined. MPC optimization, fallback policies and live equipment control are outside this preview.
 
 This independent extension is intended to combine conventional MPC with Gaussian processes, physical models, uncertainty quantification, adaptive learning and Bayesian controller tuning. Related projects: [robotorchan](https://github.com/tanakakao/robotorchan), [robotorchan-anomaly](https://github.com/tanakakao/robotorchan-anomaly), [robotorchan-twin](https://github.com/tanakakao/robotorchan-twin).
 
 ## Run from a checkout
 
-Use a fresh CPU environment (Python 3.11–3.13). The base install, `python -m pip install .`, needs only NumPy and SciPy. From the repository root, install the QP and development extras for the fast checks.
+Use a fresh CPU environment (Python 3.11–3.13). The base install, `python -m pip install .`, needs only NumPy and SciPy. From the repository root, try the following with the base package installed.
+
+```python
+import numpy as np
+
+from robotorchan_mpc import LinearDynamics
+
+model = LinearDynamics.from_continuous(
+    np.array([[0.0, 1.0], [0.0, 0.0]]), np.array([[0.0], [1.0]]), dt=0.5
+)
+print(model.rollout(np.zeros(2), np.ones((2, 1))))
+# Position and speed at 0, 0.5 and 1 seconds end at [0.5, 1.0].
+```
+
+See the [Phase 2 theory, guide and API](docs/phase2.md) and [notebook](examples/phase2.ipynb) for an analytic optimum, two rejection cases and an explicit simulation step.
+
+## Development checks and Phase 1 probes
+
+Install the QP and development extras for the fast checks.
 
 ```sh
 python -m pip install -e ".[qp,dev]"

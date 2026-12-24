@@ -1,0 +1,5 @@
+robotorchan @ git+https://github.com/tanakakao/robotorchan.git@250630bf7b13c1fa89568957f16c52c0c5fa761e
+torch==2.15.0
+botorch==0.18.1
+gpytorch==1.15.2
+linear-operator==0.6.2

@@ -9,11 +9,14 @@ from scipy import sparse as sp
 
 from ._validation import Array, scalar
 from .controllers import HorizonProblem, PlanResult, SolveStatus
+from .dynamics import LinearDynamics
 
 
 def _assemble(p: HorizonProblem) -> tuple[sp.csc_matrix, Array, sp.csc_matrix, Array, Array]:
     """Build OSQP data for time-major blocks z = (X, U[, slack])."""
     m, c = p.model, p.cost
+    if not isinstance(m, LinearDynamics):
+        raise TypeError("LinearMPC requires LinearDynamics")
     n, nx, nu = len(p.u_ref), m.nx, m.nu
     size_x, size_u = p.x_ref.size, p.u_ref.size
     size_s = size_x if p.soft_state_bounds is not None else 0

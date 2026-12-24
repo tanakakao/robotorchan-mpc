@@ -3,7 +3,7 @@
 from .constraints import Box
 from .controllers import Controller, HorizonProblem, PlanResult, SolveStatus
 from .costs import QuadraticCost, input_changes
-from .dynamics import LinearDynamics
+from .dynamics import LinearDynamics, NonlinearDynamics
 from .simulation import LinearPlant
 
 __all__ = [
@@ -12,6 +12,7 @@ __all__ = [
     "HorizonProblem",
     "LinearDynamics",
     "LinearPlant",
+    "NonlinearDynamics",
     "PlanResult",
     "QuadraticCost",
     "SolveStatus",

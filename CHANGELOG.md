@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added differentiable discrete nonlinear models and a SciPy single-shooting controller with state, input and input-change constraints, soft state bands and a thermal example.
+
 - Added optional OSQP linear MPC with reference tracking, hard rate limits, soft state bands, shifted warm starts, deadline rejection and a closed-loop example.
 
 - Added fixed-step linear prediction, zero-order-hold discretization and explicit stateful plant simulation.

@@ -2,7 +2,13 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 3 research preview.** Solve constrained linear tracking problems with OSQP, check plans and simulate receding-horizon control. No automatic fallback or live equipment interface.
+**Phase 4 research preview.** Solve linear tracking problems with OSQP or nonlinear tracking problems with SciPy. No automatic fallback or live equipment interface.
+
+## Nonlinear MPC
+
+Install the base package with `python -m pip install -e .`. Supply a discrete transition and its state and input Jacobians to `robotorchan_mpc.NonlinearDynamics`. Use it in a HorizonProblem, then call `NonlinearMPC().solve(problem)` from `robotorchan_mpc.nonlinear_mpc`. Inspect the returned action before taking any simulation step. Successful local optimization gives no global optimality guarantee.
+
+See the [shooting derivation and API](docs/phase4.md) and [thermal tracking notebook](examples/phase4.ipynb).
 
 ## Linear MPC
 

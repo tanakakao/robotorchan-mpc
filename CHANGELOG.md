@@ -2,5 +2,8 @@
 
 ## Unreleased
 
+- Added fixed-step linear prediction, zero-order-hold discretization and explicit stateful plant simulation.
+- Added quadratic tracking and input-change costs, hard box constraints, a controller protocol and independent checks for candidate plans.
+
 - Added a src-layout research package, optional OSQP reference problem and separately pinned GP fit and gradient example.
 - Added numerical tests, Linux/Windows CI definitions, a notebook and the Phase 1 backend audit.

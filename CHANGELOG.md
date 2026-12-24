@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional OSQP linear MPC with reference tracking, hard rate limits, soft state bands, shifted warm starts, deadline rejection and a closed-loop example.
+
 - Added fixed-step linear prediction, zero-order-hold discretization and explicit stateful plant simulation.
 - Added quadratic tracking and input-change costs, hard box constraints, a controller protocol and independent checks for candidate plans.
 

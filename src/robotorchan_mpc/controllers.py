@@ -40,6 +40,8 @@ class HorizonProblem:
     change_bounds: Box | None = None
     W: Array | None = None
     t0: float = 0.0
+    soft_state_bounds: Box | None = None
+    slack_weights: Array | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.model_version, str) or not self.model_version.strip():
@@ -57,7 +59,20 @@ class HorizonProblem:
             raise ValueError("bound dimensions disagree with model")
         if self.change_bounds is not None and len(self.change_bounds.lower) != nu:
             raise ValueError("input change bounds disagree with model")
-        for name in ("x0", "x_ref", "u_ref", "previous", "W"):
+        if self.soft_state_bounds is not None:
+            box = self.soft_state_bounds
+            if (
+                len(box.lower) != nx
+                or np.any(box.lower < self.state_bounds.lower)
+                or np.any(box.upper > self.state_bounds.upper)
+            ):
+                raise ValueError("soft bounds must lie inside the hard state box")
+            weights = check("slack_weights", self.slack_weights, nx)
+            if np.any(weights <= 0):
+                raise ValueError("slack weights must be positive")
+        elif self.slack_weights is not None:
+            raise ValueError("slack weights need soft state bounds")
+        for name in ("x0", "x_ref", "u_ref", "previous", "W", "slack_weights"):
             value = getattr(self, name)
             if value is not None:
                 object.__setattr__(self, name, snapshot(value))
@@ -77,6 +92,9 @@ class PlanResult:
     atol: float
     X: Array | None = None
     U: Array | None = None
+    slack: Array | None = None
+    soft_residual: Array | None = field(init=False, default=None)
+    slack_cost: float | None = field(init=False, default=None)
     iterations: int | None = None
     solve_seconds: float | None = None
     objective: float | None = field(init=False, default=None)
@@ -97,7 +115,7 @@ class PlanResult:
             raise ValueError("iterations must be a nonnegative integer")
         if self.solve_seconds is not None and scalar("solve_seconds", self.solve_seconds) < 0:
             raise ValueError("solve_seconds must be nonnegative")
-        if self.X is None and self.U is None:
+        if self.X is None and self.U is None and self.slack is None:
             if self.status in (SolveStatus.OPTIMAL, SolveStatus.FEASIBLE_SUBOPTIMAL):
                 raise ValueError("successful termination requires a candidate")
             return
@@ -116,6 +134,18 @@ class PlanResult:
         gx = p.state_bounds.residual(X)
         gu = p.input_bounds.residual(U)
         violation = max(np.max(abs(h)), np.max(gx), np.max(gu))
+        if p.soft_state_bounds is not None and p.slack_weights is not None:
+            slack = snapshot(check("slack", self.slack, *X.shape))
+            residual = p.soft_state_bounds.residual(X)
+            with np.errstate(over="raise", invalid="raise"):
+                penalty = scalar("slack cost", np.sum(p.slack_weights * slack**2))
+                objective = scalar("objective", objective + penalty)
+                violation = max(violation, np.max(-slack), np.max(residual - slack))
+            object.__setattr__(self, "slack", slack)
+            object.__setattr__(self, "soft_residual", snapshot(residual))
+            object.__setattr__(self, "slack_cost", penalty)
+        elif self.slack is not None:
+            raise ValueError("unexpected slack for a hard problem")
         if p.change_bounds is not None:
             gd = p.change_bounds.residual(input_changes(U, p.previous))
             violation = max(violation, np.max(gd))

@@ -37,7 +37,7 @@ There is no half factor or automatic time scaling. Omit S to omit the last summa
 
 ## Controller boundary
 
-Construct `HorizonProblem` with keyword arguments. Supply model, a nonempty model_version string, cost, estimate x0, x_ref, u_ref, previous, state_bounds and input_bounds. Optional arguments are change_bounds, W and t0. The length of u_ref sets N. A future implementation of the `Controller` protocol will provide `solve(problem) -> PlanResult`. There is no general optimizer in this phase.
+Construct `HorizonProblem` with keyword arguments. Supply model, a nonempty model_version string, cost, estimate x0, x_ref, u_ref, previous, state_bounds and input_bounds. Optional arguments are change_bounds, W and t0. The length of u_ref sets N. The `Controller` protocol defines `solve(problem) -> PlanResult`. [Phase 3](phase3.md) implements it and adds optional soft state bands.
 
 `PlanResult(problem, status, *, atol, X=None, U=None, iterations=None, solve_seconds=None)` accepts a backend's reported SolveStatus and candidate. Iterations and solve_seconds are optional backend diagnostics. The caller owns timeout classification. This class does not measure a deadline or prove optimality.
 

@@ -2,7 +2,13 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 2 research preview.** Predict linear trajectories, evaluate tracking costs, check proposed plans and advance a deterministic simulation. The controller interface is defined. MPC optimization, fallback policies and live equipment control are outside this preview.
+**Phase 3 research preview.** Solve constrained linear tracking problems with OSQP, check plans and simulate receding-horizon control. No automatic fallback or live equipment interface.
+
+## Linear MPC
+
+Install with `python -m pip install -e ".[qp]"`. Import `LinearMPC` from `robotorchan_mpc.linear_mpc` and call `plan = LinearMPC().solve(problem)` on a HorizonProblem. Check `plan.action` before explicitly advancing the simulator. A rejected plan gives no input.
+
+See the [QP derivation and API](docs/phase3.md) and [closed-loop notebook](examples/phase3.ipynb).
 
 This independent extension is intended to combine conventional MPC with Gaussian processes, physical models, uncertainty quantification, adaptive learning and Bayesian controller tuning. Related projects: [robotorchan](https://github.com/tanakakao/robotorchan), [robotorchan-anomaly](https://github.com/tanakakao/robotorchan-anomaly), [robotorchan-twin](https://github.com/tanakakao/robotorchan-twin).
 

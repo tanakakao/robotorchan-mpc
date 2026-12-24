@@ -9,7 +9,7 @@ import numpy as np
 from ._validation import Array, check, scalar, snapshot
 from .constraints import Box
 from .costs import QuadraticCost, input_changes
-from .dynamics import LinearDynamics
+from .dynamics import LinearDynamics, NonlinearDynamics
 
 
 class SolveStatus(Enum):
@@ -28,7 +28,7 @@ class SolveStatus(Enum):
 class HorizonProblem:
     """Snapshot of a single prediction problem. The horizon is the length of u_ref."""
 
-    model: LinearDynamics
+    model: LinearDynamics | NonlinearDynamics
     model_version: str
     cost: QuadraticCost
     x0: Array

@@ -1,5 +1,8 @@
-"""Fixed-step linear dynamics and pure prediction."""
+"""Fixed-step dynamics and pure prediction."""
 
+from __future__ import annotations
+
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -39,7 +42,7 @@ class LinearDynamics:
     @classmethod
     def from_continuous(
         cls, A: Array, B: Array, dt: float, E: Array | None = None
-    ) -> "LinearDynamics":
+    ) -> LinearDynamics:
         """Exact zero-order hold for both inputs, including singular continuous A."""
         _dimensions(A, B, dt, E)
         nx, nu = B.shape
@@ -85,12 +88,78 @@ class LinearDynamics:
 
     def rollout(self, x0: Array, U: Array, *, W: Array | None = None, t0: float = 0.0) -> Array:
         """Return X with the supplied initial state and one row per subsequent step."""
-        check("x0", x0, self.nx)
-        check("U", U, None, self.nu)
-        self.check_disturbances(W, len(U))
-        start = scalar("t0", t0)
-        X = np.empty((len(U) + 1, self.nx))
-        X[0] = x0
-        for k in range(len(U)):
-            X[k + 1] = self.step(X[k], U[k], w=None if W is None else W[k], t=start + k * self.dt)
-        return X
+        return _rollout(self, x0, U, W, t0)
+
+
+@dataclass(frozen=True, eq=False)
+class NonlinearDynamics:
+    """Differentiable discrete transition and its partials with respect to x and u."""
+
+    nx: int
+    nu: int
+    dt: float
+    transition: Callable[[Array, Array, Array | None, float, float], Array]
+    jacobian: Callable[[Array, Array, Array | None, float, float], tuple[Array, Array]]
+    nw: int = 0
+
+    def __post_init__(self) -> None:
+        if (
+            any(type(n) is not int for n in (self.nx, self.nu, self.nw))
+            or min(self.nx, self.nu) < 1
+            or self.nw < 0
+        ):
+            raise ValueError("nx and nu must be positive integers and nw nonnegative")
+        if scalar("dt", self.dt) <= 0:
+            raise ValueError("dt must be positive")
+        if not callable(self.transition) or not callable(self.jacobian):
+            raise ValueError("transition and jacobian must be callable")
+
+    def check_disturbances(self, W: Array | None, horizon: int) -> None:
+        """Check declared exogenous inputs for the entire horizon."""
+        if self.nw:
+            check("W", W, horizon, self.nw)
+        elif W is not None:
+            raise ValueError("unexpected disturbances")
+
+    def _arguments(
+        self, x: Array, u: Array, w: Array | None, t: float
+    ) -> tuple[Array, Array, Array | None, float, float]:
+        if not self.nw and w is not None:
+            raise ValueError("unexpected disturbance")
+        return (
+            snapshot(check("x", x, self.nx)),
+            snapshot(check("u", u, self.nu)),
+            snapshot(check("w", w, self.nw)) if self.nw else None,
+            scalar("t", t),
+            self.dt,
+        )
+
+    def step(self, x: Array, u: Array, *, w: Array | None = None, t: float = 0.0) -> Array:
+        """Evaluate the frozen discrete map at time t in seconds."""
+        value = self.transition(*self._arguments(x, u, w, t))
+        return check("next state", value, self.nx).copy()
+
+    def linearize(
+        self, x: Array, u: Array, *, w: Array | None = None, t: float = 0.0
+    ) -> tuple[Array, Array]:
+        """Return discrete state and input Jacobians with forcing and time fixed."""
+        a, b = self.jacobian(*self._arguments(x, u, w, t))
+        return check("df/dx", a, self.nx, self.nx), check("df/du", b, self.nx, self.nu)
+
+    def rollout(self, x0: Array, U: Array, *, W: Array | None = None, t0: float = 0.0) -> Array:
+        """Predict the entire trajectory, including x0."""
+        return _rollout(self, x0, U, W, t0)
+
+
+def _rollout(
+    model: LinearDynamics | NonlinearDynamics, x0: Array, U: Array, W: Array | None, t0: float
+) -> Array:
+    check("x0", x0, model.nx)
+    check("U", U, None, model.nu)
+    model.check_disturbances(W, len(U))
+    start = scalar("t0", t0)
+    X = np.empty((len(U) + 1, model.nx))
+    X[0] = x0
+    for k in range(len(U)):
+        X[k + 1] = model.step(X[k], U[k], w=None if W is None else W[k], t=start + k * model.dt)
+    return X

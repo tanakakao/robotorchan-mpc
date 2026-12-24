@@ -6,8 +6,9 @@ Last updated 2026-12-24 UTC.
 |---|---|
 | 1 Research and PoC | Merged in [PR #1](https://github.com/tanakakao/robotorchan-mpc/pull/1) |
 | 2 Linear prediction and contracts | Merged in [PR #2](https://github.com/tanakakao/robotorchan-mpc/pull/2) |
-| 3 Linear MPC | Ready for review in [PR #3](https://github.com/tanakakao/robotorchan-mpc/pull/3) |
-| 4–15 | Not started |
+| 3 Linear MPC | Merged in [PR #3](https://github.com/tanakakao/robotorchan-mpc/pull/3) |
+| 4 Nonlinear MPC | Ready for review in [PR #4](https://github.com/tanakakao/robotorchan-mpc/pull/4) |
+| 5–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -45,8 +46,21 @@ Base `da58feeb2859360a0adc8a44aada01fb27b3b731`, branch `codex/phase3-linear-mpc
 - Linux CPU `python -m pytest -q` passed 71 tests per Python 3.11, 3.12 and 3.13. The 3.11 lower-bound environment with OSQP 1.1.0 passed 69 with 2 GP tests deselected via `-m "not gp"`. Ruff check and format check, `ty check src` and `python -m build --installer uv` passed. Fresh 3.12 wheel installation passed 48 base tests without OSQP and all 7 new tests after adding OSQP.
 - [Actions run 51667901245](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51667901245) at `e811192` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
 
+Phase 3 merged at `dcb26a1`. [Main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51668908773) passed.
+
+## Phase 4 evidence
+
+Base `dcb26a1a8ca0671a3c008730b7bd2af005d8c33b`, branch `codex/phase4-nonlinear-mpc`, implementation `81e1122`, [PR #4](https://github.com/tanakakao/robotorchan-mpc/pull/4). No other PR was open at the start.
+
+- [Theory, guide and API](../docs/phase4.md) describe discrete nonlinear transitions, forward sensitivities, explicit initial guesses and constrained SciPy SLSQP. NumPy/SciPy base unchanged.
+- `python -m pytest -q tests/test_nonlinear_mpc.py` passed 6 cases. Verified objective and constraint derivatives by centered differences on two systems, direct transcription, an analytic nonlinear optimum, failures and timeout. The four-step thermal problem gave J = 1.18347140945 with maximum change violation about 1.11e−16 and no positive hard state residual.
+- Independent local check using the isolated Phase 1 CasADi 3.8.2 environment on Linux 3.11. Transcribed the same thermal benchmark with four future states, four inputs, five nonnegative slacks and explicit dynamics equalities. IPOPT with tol 1e−11 and bound_relax_factor 0 agreed within 2.06e−11 maximum absolute state/input difference and 1.16e−11 objective difference. Keep this a cross-check. Adding a symbolic backend would require a separate representable model contract and is deferred.
+- [Notebook](../examples/phase4.ipynb) executed via nbclient with Python 3.12. Twelve deterministic 0.25 s steps took normalized temperature from 0.3 to 0.79995 for a 0.8 target with no rejected plans.
+- Linux CPU `python -m pytest -q` passed 77 per Python 3.11, 3.12 and 3.13. Lower-bound Python 3.11 passed 75 with 2 GP tests deselected via `-m "not gp"`. Ruff check and format check, `ty check src`, `python -m build --installer uv` passed. Installed wheel with pytest in a fresh 3.12 environment and passed all 54 base tests without OSQP or Torch.
+- [Actions run 51671770125](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51671770125) at `81e1122` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
+
 ## Limitations and next action
 
-Fixed-period LTI simulation only. Warm starts rebuild the solver. No hard real-time, recursive feasibility or stability guarantees. No automatic fallback or live actuation. Primary literature verification and owner approval of the project license remain open. Windows GP runs are limited to Python 3.12.
+The local reference solver requires differentiable discrete maps with supplied Jacobians. No global optimum, recursive feasibility, stability or deadline guarantee. No automatic fallback or live actuation. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
 
-Review Phase 3. After approval, Phase 4 covers nonlinear shooting, derivatives and a constrained reference solve with an independent formulation.
+Review Phase 4. After approval, Phase 5 covers GP dynamics adapters, mean and uncertainty rollouts, transforms and multivariate semantics.

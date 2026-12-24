@@ -7,8 +7,9 @@ Last updated 2026-12-24 UTC.
 | 1 Research and PoC | Merged in [PR #1](https://github.com/tanakakao/robotorchan-mpc/pull/1) |
 | 2 Linear prediction and contracts | Merged in [PR #2](https://github.com/tanakakao/robotorchan-mpc/pull/2) |
 | 3 Linear MPC | Merged in [PR #3](https://github.com/tanakakao/robotorchan-mpc/pull/3) |
-| 4 Nonlinear MPC | Ready for review in [PR #4](https://github.com/tanakakao/robotorchan-mpc/pull/4) |
-| 5–15 | Not started |
+| 4 Nonlinear MPC | Merged in [PR #4](https://github.com/tanakakao/robotorchan-mpc/pull/4) |
+| 5 GP dynamics | Ready for review in [PR #5](https://github.com/tanakakao/robotorchan-mpc/pull/5) |
+| 6–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -59,8 +60,21 @@ Base `dcb26a1a8ca0671a3c008730b7bd2af005d8c33b`, branch `codex/phase4-nonlinear-
 - Linux CPU `python -m pytest -q` passed 77 per Python 3.11, 3.12 and 3.13. Lower-bound Python 3.11 passed 75 with 2 GP tests deselected via `-m "not gp"`. Ruff check and format check, `ty check src`, `python -m build --installer uv` passed. Installed wheel with pytest in a fresh 3.12 environment and passed all 54 base tests without OSQP or Torch.
 - [Actions run 51671770125](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51671770125) at `81e1122` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
 
+Phase 4 merged at `e29516f`. [Main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51678805513) passed.
+
+## Phase 5 evidence
+
+Base `e29516f20c556cf9ae0f68aefdaa35e774cb71f9`, branch `codex/phase5-gp-mpc`, implementation `4143dfd`, [PR #5](https://github.com/tanakakao/robotorchan-mpc/pull/5). No other PR was open at the start.
+
+- [Theory, API and guide](../docs/phase5.md) cover the optional CPU float64 adapter, original-unit latent predictions, delta and next-state targets, the nominal SciPy bridge and correlated linearized covariance. The Phase 1 Git and GP pins remain unchanged.
+- `python -m pytest -q tests/test_gp_dynamics.py` passed 7 cases. Exact GP one-step and recursive predictions agreed with the held-out maps within 0.005 absolute error. The smaller 16-inducing-point, 100-epoch variational fit used a 0.04 bound on the normalized scale. BoTorch advised standardizing the variational fixture's raw targets. The exact increment model used both Normalize and Standardize. Torch gradcheck passed for means and joint covariances with step 1e−5. Priming variational prediction under no_grad fixed repeated backward failures without disabling gradient checks.
+- Both multitask layouts recovered the analytic joint covariance for a shared random increment. The third-step covariance was 9 C. Indefinite covariance and out-of-domain predictions were rejected. No nonlinear path sampling was attempted.
+- [Notebook](../examples/phase5.ipynb) executed via nbclient on 3.12 with seed 17. For x_next = 0.8 x + 0.35 u, identical horizon-three controllers started at 0.73 and completed six steps without rejection. The learned mean ended at 0.00101309 and known dynamics at 0.00097988. One deterministic example cannot establish statistical superiority.
+- Linux `python -m pytest -q` passed 84 tests per Python 3.11, 3.12 and 3.13 with one standardization warning. The lower-bound 3.11 environment passed 75, skipped the Torch-dependent module and deselected 2 via `-m "not gp"`. Ruff lint and format checks, `ty check src` and `python -m build --installer uv` passed. Fresh wheel passed 54 base tests and 9 GP tests with pinned dependencies. Repository-wide `-m gp` initially failed collection without OSQP. Both GP files passed directly without OSQP, and marker selection passed after installing OSQP.
+- [Actions run 51679430470](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51679430470) at `4143dfd` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
+
 ## Limitations and next action
 
-The local reference solver requires differentiable discrete maps with supplied Jacobians. No global optimum, recursive feasibility, stability or deadline guarantee. No automatic fallback or live actuation. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
+The controller uses only the GP mean. First-order uncertainty assumes a known initial state, fixed inputs and no process or measurement noise. No general path samples, probability guarantees, fallback or live actuation. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
 
-Review Phase 4. After approval, Phase 5 covers GP dynamics adapters, mean and uncertainty rollouts, transforms and multivariate semantics.
+Review Phase 5. After approval, Phase 6 covers physical nominal dynamics plus GP discrepancy, calibration, invariants and matched baselines.

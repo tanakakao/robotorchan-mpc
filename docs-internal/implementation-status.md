@@ -5,8 +5,9 @@ Last updated 2026-12-24 UTC.
 | Phase | Gate verdict |
 |---|---|
 | 1 Research and PoC | Merged in [PR #1](https://github.com/tanakakao/robotorchan-mpc/pull/1) |
-| 2 Linear prediction and contracts | Ready for review in [PR #2](https://github.com/tanakakao/robotorchan-mpc/pull/2) |
-| 3–15 | Not started |
+| 2 Linear prediction and contracts | Merged in [PR #2](https://github.com/tanakakao/robotorchan-mpc/pull/2) |
+| 3 Linear MPC | Ready for review in [PR #3](https://github.com/tanakakao/robotorchan-mpc/pull/3) |
+| 4–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -32,8 +33,20 @@ Base `a6a7beb2c10c47ee332dfa4f811cac217ee77610`, branch `codex/phase2-contracts`
 - Executed the notebook via nbclient on 3.12. The known optimum ended at position 0.5 m and speed 1 m/s. A change exceeding the limit by 0.75 m/s² was rejected and only explicit application advanced simulation time.
 - [Actions run 51617578140](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51617578140) at `4c8e67c` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the follow-up documentation revision.
 
+Phase 2 merged at `da58fee`. [Main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51660522587) passed.
+
+## Phase 3 evidence
+
+Base `da58feeb2859360a0adc8a44aada01fb27b3b731`, branch `codex/phase3-linear-mpc`, implementation `e811192`, [PR #3](https://github.com/tanakakao/robotorchan-mpc/pull/3). No other PR was open at the start.
+
+- [Theory, API and guide](../docs/phase3.md) describe full-space OSQP tracking with known forcing, hard state/input/change limits, optional quadratic slack penalties on inner state bands and explicit shifted primal initialization. Termination and independent feasibility remain separate.
+- `python -m pytest -q tests/test_linear_mpc.py` passed 7 cases. Full input sequences agreed within 1e−6 absolute tolerance with a matching-terminal-cost Riccati recursion and independent input-only SLSQP. Checked coupled one-step inputs, positive and negative soft excursions, rejected slack, hard infeasibility, iteration exhaustion and deadline rejection. Twelve cold and shifted solves agreed within 1e−6 per input.
+- [Notebook](../examples/phase3.ipynb) executed via nbclient on Linux Python 3.12, OSQP 1.1.3. Deterministic float64 scalar integrator, 1 s samples, horizon six, initial state 1, no disturbances. All 12 proposed inputs were accepted. Final state about 0.00002 versus 1 with zero input. An infeasible hard box returned no action.
+- Linux CPU `python -m pytest -q` passed 71 tests per Python 3.11, 3.12 and 3.13. The 3.11 lower-bound environment with OSQP 1.1.0 passed 69 with 2 GP tests deselected via `-m "not gp"`. Ruff check and format check, `ty check src` and `python -m build --installer uv` passed. Fresh 3.12 wheel installation passed 48 base tests without OSQP and all 7 new tests after adding OSQP.
+- [Actions run 51667901245](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51667901245) at `e811192` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
+
 ## Limitations and next action
 
-Phase 2 covers fixed-period LTI models and explicit forcing. A feasible plan does not establish optimality, recursive feasibility or safety. There is no general controller implementation, fallback, measurement model, trajectory uncertainty or live deployment. Primary literature verification and owner approval of the project license remain open. Windows GP runs are limited to Python 3.12.
+Fixed-period LTI simulation only. Warm starts rebuild the solver. No hard real-time, recursive feasibility or stability guarantees. No automatic fallback or live actuation. Primary literature verification and owner approval of the project license remain open. Windows GP runs are limited to Python 3.12.
 
-Review Phase 2. After approval, Phase 3 implements linear MPC via OSQP, including tracking, rate and soft constraints, warm starts, failure handling and closed-loop comparisons with independent references.
+Review Phase 3. After approval, Phase 4 covers nonlinear shooting, derivatives and a constrained reference solve with an independent formulation.

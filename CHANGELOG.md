@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional exact and variational GP mean dynamics, a SciPy adapter, correlated first-order trajectory covariance and a closed-loop notebook.
+
 - Added differentiable discrete nonlinear models and a SciPy single-shooting controller with state, input and input-change constraints, soft state bands and a thermal example.
 
 - Added optional OSQP linear MPC with reference tracking, hard rate limits, soft state bands, shifted warm starts, deadline rejection and a closed-loop example.

@@ -2,7 +2,13 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 4 research preview.** Solve linear tracking problems with OSQP or nonlinear tracking problems with SciPy. No automatic fallback or live equipment interface.
+**Phase 5 research preview.** Solve linear and nonlinear tracking problems and use fitted Gaussian processes for nominal prediction. No automatic fallback or live equipment interface.
+
+## GP dynamics
+
+Follow the [pinned GP installation instructions](#development-checks-and-phase-1-probes) below. Import `GPDynamics` from `robotorchan_mpc.gp_dynamics`. Its `as_nonlinear()` method connects the fitted mean to the SciPy controller. Use `linearized_rollout` separately to inspect approximate joint uncertainty.
+
+See the [GP guide and API](docs/phase5.md) and [closed-loop comparison notebook](examples/phase5.ipynb).
 
 ## Nonlinear MPC
 

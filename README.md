@@ -2,7 +2,11 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 10 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+**Phase 11 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+
+## Offline controller tuning
+
+With the [pinned CPU integration](#development-checks-and-phase-1-probes) and qp extra, compare manual, random and Bayesian searches over Q/R, prediction horizon and disturbance radius. See the [tuning API and scoring rules](docs/phase11.md) and [matched simulation notebook](examples/phase11.ipynb).
 
 ## Economic MPC
 

@@ -12,9 +12,10 @@ Last updated 2026-12-26 UTC.
 | 6 Physics and GP discrepancy | Merged in [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6) |
 | 7 Robust and stochastic linear MPC | Merged in [PR #7](https://github.com/tanakakao/robotorchan-mpc/pull/7) |
 | 8 State estimation | Merged in [PR #8](https://github.com/tanakakao/robotorchan-mpc/pull/8) |
-| 9 Adaptive MPC | Merged into the Phase 8 branch in [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9) |
-| 10 Economic MPC | Ready for review in [PR #10](https://github.com/tanakakao/robotorchan-mpc/pull/10) |
-| 11–15 | Not started |
+| 9 Adaptive MPC | Integrated into main via PR #10 after [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9) |
+| 10 Economic MPC | Merged in [PR #10](https://github.com/tanakakao/robotorchan-mpc/pull/10) |
+| 11 Offline controller tuning | Ready for review in [PR #11](https://github.com/tanakakao/robotorchan-mpc/pull/11) |
+| 12–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -147,8 +148,21 @@ Branch `codex/phase10-economic` from `989827a3d4fb5090418488742f2a6d9c809ba165`,
 - Mean electricity plus wear was USD 1.242708 tracking and 0.709755 economic. Mean paired savings were USD 0.532953 (approximate Student 95% interval 0.521126–0.544780). Mean inventory RMSE rose from 0.014930 to 0.581315 m³.
 - [Actions run 51918563933](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51918563933) at `b4af4f6` passed all nine jobs. Fast checks ran on Ubuntu and Windows 3.11–3.13, pinned integration on both at 3.12 and distribution on Ubuntu 3.12. See PR #10 for the documentation follow-up.
 
+- PR #10 merged as `5ac3570`, including Phase 9. [Main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51919788370) passed.
+
+## Phase 11 evidence
+
+Base `5ac3570a8d2c0edf6e3083bad883e401e25d5dfb`, branch `codex/phase11-tuning`, implementation `418f84e`, [PR #11](https://github.com/tanakakao/robotorchan-mpc/pull/11). No other PR was open at the start.
+
+- [Guide and API](../docs/phase11.md) cover the Q/R, integer horizon and box radius search. Public robotorchan SingleTaskGP and BoTorch discrete log expected improvement search a seeded pool of 128 mixed settings outside the OSQP loop. No new dependencies.
+- `python -m pytest -q tests/test_tuning.py` passed 17 cases including independent one-step and two-step costs, equal trial counts, reproducibility, infeasible selection, deadlines and invalid domains. Linux `python -m pytest -q` passed 160 each on Python 3.11–3.13 with the existing Phase 5 BoTorch standardization warning. Lower-bound 3.11 with `-m "not gp"` passed 97 with 5 modules skipped and 2 tests deselected.
+- `ruff check .`, `ruff format --check .`, `uvx ty check src`, `python -m build --installer uv` and `uv pip check` passed. An isolated Python 3.12 wheel passed 54 base tests and 17 tuning tests after adding OSQP and pinned CPU integration dependencies.
+- [Notebook](../examples/phase11.ipynb) executed via nbclient on Linux Python 3.12, Xeon Platinum 8573C, OSQP 1.1.3, BoTorch 0.18.1 and Torch 2.15.0 CPU. Eight trials per method, each with five common eight-step tuning paths (seed 111), search seed 112 and 24 independent test paths (seed 113). Manual had 4 failed trials (13 violating episodes and 2 infeasible), random and Bayesian one each (one violation each). No timeouts at two seconds per solve. No fallback.
+- Mean penalized test scores were 0.46292 manual, 0.49322 random and 0.87566 Bayesian. Manual and random finished 24/24. Bayesian finished 23/24. Separate replay of path 0, step 5 confirmed a disturbance of 0.099771 above the selected radius 0.097554, taking the state to 1.001819. No retuning followed. See the guide for paired intervals and the selected settings.
+- [Actions run 51920189714](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51920189714) at `418f84e` passed all nine jobs. Fast checks ran on Ubuntu and Windows 3.11–3.13, integration on both at 3.12 and distribution on Ubuntu 3.12. See PR #11 for the documentation follow-up.
+
 ## Limitations and next action
 
-The example assumes announced demand and tariff schedules, constant pump efficiency and perfect inventory measurements. The economic objective retains a positive definite quadratic input weight. No general savings, stability, recursive feasibility or deployment guarantee. Primary literature verification and project license approval remain open.
+One seeded campaign with a sampled candidate pool. Equal candidate counts do not ensure equal wall time. The Bayesian winner violated the held-out state constraint. No guarantee of constraint satisfaction, stability or deployment safety. Primary literature verification and project license approval remain open.
 
-Review Phase 10. After approval, Phase 11 covers matched manual, random and Bayesian controller tuning.
+Review Phase 11. After approval, Phase 12 covers monitoring, anomalies, fault scenarios and degraded or fallback operation.

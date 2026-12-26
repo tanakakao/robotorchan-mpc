@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added offline manual, random and Bayesian MPC tuning with equal trial budgets, explicit failure accounting and an independent simulation comparison.
+
 - Added time-varying linear prices and terminal bounds to linear and nonlinear MPC, plus a matched pump scheduling example with electricity and wear accounting.
 
 - Added versioned streaming GP updates with drift detection, outlier and time-budget rejection and a matched fixed versus adaptive MPC example.

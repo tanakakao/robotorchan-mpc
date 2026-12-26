@@ -10,8 +10,9 @@ Last updated 2026-12-26 UTC.
 | 4 Nonlinear MPC | Merged in [PR #4](https://github.com/tanakakao/robotorchan-mpc/pull/4) |
 | 5 GP dynamics | Merged in [PR #5](https://github.com/tanakakao/robotorchan-mpc/pull/5) |
 | 6 Physics and GP discrepancy | Merged in [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6) |
-| 7 Robust and stochastic linear MPC | Ready for review in [PR #7](https://github.com/tanakakao/robotorchan-mpc/pull/7) |
-| 8–15 | Not started |
+| 7 Robust and stochastic linear MPC | Merged in [PR #7](https://github.com/tanakakao/robotorchan-mpc/pull/7) |
+| 8 State estimation | Ready for review in [PR #8](https://github.com/tanakakao/robotorchan-mpc/pull/8) |
+| 9–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -107,8 +108,21 @@ Base `96f329b0e9091865690ab5ab4efadb77ee6a8d87`, branch `codex/phase7-risk`, imp
 - Linux `python -m pytest -q` passed 96 tests per Python 3.11, 3.12 and 3.13 with the existing Phase 5 variational standardization warning. Lower-bound 3.11 passed 82 with 2 modules skipped and 2 tests deselected via `-m "not gp"`. Ruff lint and format checks, `ty check src`, `python -m build --installer uv` and wheel dependency checks passed. Fresh wheel passed 54 base tests and 7 new tests after installing OSQP.
 - [Actions run 51895189489](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51895189489) at `20e5bc2` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
 
+- Phase 7 merged as `0b78da8`. [Main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51895947099) passed. The bounded design was stressed outside its support. Its results assume known initial state and do not establish general policy rankings.
+
+## Phase 8 evidence
+
+Base `0b78da81b2c37689fca7ce33ecb240c8ed1c5c12`, branch `codex/phase8-estimation`, implementation `28c5ec5`, [PR #8](https://github.com/tanakakao/robotorchan-mpc/pull/8). No other PR was open at the start.
+
+- [Guide and API](../docs/phase8.md) describe the optional public robotorchan EKF adapter for controlled linear dynamics. Immutable moments, known disturbances, componentwise missingness and acquisition-order replay use only information available at each decision. MHE is deferred pending a constrained use case with an arrival cost, window and failure policy.
+- `python -m pytest -q tests/test_estimation.py` passed 19 tests. Joint Gaussian conditioning independently checked both moments at five cutoffs with 1e−12 absolute and relative tolerances. Additional local stress check with NumPy seed 98 passed 250 comparisons across 50 histories with integer delays 0–4, standard normal readings and 35% independent dropout.
+- [Notebook](../examples/phase8.ipynb) executed with nbclient on Python 3.12 before and after formatting. All eight nominal plans were accepted. Position uncertainty grew from 0.19612 m to 0.54402 m during the gap and reached 0.16148 m when sample 1 arrived at step 4 alongside sample 4.
+- Linux `python -m pytest -q` passed 115 tests each on Python 3.11–3.13 with the existing Phase 5 BoTorch standardization warning. Lower-bound 3.11 passed 82 with 3 modules skipped and 2 tests deselected via `-m "not gp"`. `python -m build --installer uv` produced both distributions. Fresh 3.12 wheel passed 54 base tests and 19 estimation tests after adding OSQP and pinned integration dependencies. `uv pip check` passed.
+- [Initial CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51896355878) caught notebook formatting. Commit `e88ea83` applied Ruff and added the guide. `ruff check .`, `ruff format --check .` and `uvx ty check src` passed locally.
+- [Corrected CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51896513059) at `e88ea83` passed all nine jobs, including the Ubuntu and Windows 3.12 integration suites, six fast jobs across 3.11–3.13 and the Ubuntu distribution check. See the PR for the final evidence-only revision.
+
 ## Limitations and next action
 
-Gaussian evaluation stresses the bounded design beyond its assumed support. One finite-horizon policy comparison gives no general ranking, stability, recursive feasibility or deployment guarantee. No terminal nominal invariant set or uncertain initial estimate is modeled. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
+Full replay has quadratic cumulative cost. The estimator assumes known dynamics and non-informative missingness. Nominal MPC uses the mean only. Phase 7 tubes do not cover uncertainty in that estimate. No stability, recursive feasibility, real-time or deployment guarantee. Primary literature verification and project license approval remain open. Windows upstream integration runs are limited to Python 3.12.
 
-Review Phase 7. After approval, Phase 8 covers estimation, partial observations and delayed or missing measurements.
+Review Phase 8. After approval, Phase 9 covers adaptive MPC, online GP updates, drift detection, rejection and model versioning.

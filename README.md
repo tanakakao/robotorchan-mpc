@@ -2,7 +2,13 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 7 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+**Phase 8 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+
+## State estimation for linear MPC
+
+With the [pinned robotorchan dependencies](#development-checks-and-phase-1-probes), use `estimate_state` from `robotorchan_mpc.estimation` to reconstruct the current Gaussian belief from applied inputs and partial sensor data. Arrival steps control when delayed samples enter the estimate. Pass the mean to nominal MPC as `x0`.
+
+See the [filter assumptions and API](docs/phase8.md) and [position feedback notebook](examples/phase8.ipynb). The notebook also requires the qp extra.
 
 ## Robust and stochastic linear MPC
 

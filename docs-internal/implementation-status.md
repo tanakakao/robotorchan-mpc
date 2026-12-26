@@ -12,7 +12,8 @@ Last updated 2026-12-26 UTC.
 | 6 Physics and GP discrepancy | Merged in [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6) |
 | 7 Robust and stochastic linear MPC | Merged in [PR #7](https://github.com/tanakakao/robotorchan-mpc/pull/7) |
 | 8 State estimation | Ready for review in [PR #8](https://github.com/tanakakao/robotorchan-mpc/pull/8) |
-| 9–15 | Not started |
+| 9 Adaptive MPC | Ready for review in [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9) |
+| 10–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -121,8 +122,19 @@ Base `0b78da81b2c37689fca7ce33ecb240c8ed1c5c12`, branch `codex/phase8-estimation
 - [Initial CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51896355878) caught notebook formatting. Commit `e88ea83` applied Ruff and added the guide. `ruff check .`, `ruff format --check .` and `uvx ty check src` passed locally.
 - [Corrected CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51896513059) at `e88ea83` passed all nine jobs, including the Ubuntu and Windows 3.12 integration suites, six fast jobs across 3.11–3.13 and the Ubuntu distribution check. See the PR for the final evidence-only revision.
 
+## Phase 9 evidence
+
+Base `6404db2e79ed7dcfa711ffc61da85453970df068` on `codex/phase8-estimation`, branch `codex/phase9-adaptation`, implementation `b80671b`, [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9). PR #8 was open with [passing CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51896787756). Review the Phase 9 diff against that branch and merge Phase 8 first.
+
+- [Guide and API](../docs/phase9.md) document fixed-basis streaming residual updates, two-sided CUSUM and versioned snapshots. Public upstream primitives allow rejection before publication. The controller uses no training calls during optimization.
+- `python -m pytest -q tests/test_adaptation.py` passed 13 tests including a scalar innovation reference, drift at different predictive variances, immutable prior solves, rejection, ordering and a 1e−15 s budget. Linux `python -m pytest -q` passed 128 on each of Python 3.11–3.13 with the existing Phase 5 BoTorch standardization warning. Lower-bound 3.11 with `-m "not gp"` passed 82 with 4 skipped and 2 deselected.
+- `ruff check .`, `ruff format --check .`, `uvx ty check src` and `python -m build --installer uv` passed. An isolated Python 3.12 wheel passed 54 base tests and 13 adaptation tests after installing the pinned CPU integration and OSQP. `uv pip check` passed.
+- [Notebook](../examples/phase9.ipynb) executed with nbclient, Python 3.12, Xeon Platinum 8573C, seed 39 for the GP and 91 for 12 held-out paired load paths. All 24 ten-step runs completed without solver rejection or state violations under the same five-second solve deadline. Across 120 adaptive decisions, 108 updates retained prior information and 12 discounted it. No one-second publication budget was exceeded.
+- Mean post-change state RMSE was 0.222015 fixed and 0.116657 adaptive. The mean paired change was −0.105358 (approximate Student 95% interval −0.110498 to −0.100218). Mean full-run squared input sum rose from 0.421204 to 0.787527. These results describe one scalar load change with exact state observations.
+- [Implementation CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51910836503) started at `b80671b`. Distribution and Windows 3.11 fast checks passed while other jobs were pending at documentation time. See PR #9 for final checks.
+
 ## Limitations and next action
 
-Full replay has quadratic cumulative cost. The estimator assumes known dynamics and non-informative missingness. Nominal MPC uses the mean only. Phase 7 tubes do not cover uncertainty in that estimate. No stability, recursive feasibility, real-time or deployment guarantee. Primary literature verification and project license approval remain open. Windows upstream integration runs are limited to Python 3.12.
+One sequential writer, scalar state and fixed GP basis. The time gate rejects late results without preemption. The outlier threshold may reject genuine large shifts. No stability, recursive feasibility or deployment guarantee. Windows upstream integration runs are limited to Python 3.12. Primary literature verification and project license approval remain open.
 
-Review Phase 8. After approval, Phase 9 covers adaptive MPC, online GP updates, drift detection, rejection and model versioning.
+Review Phase 9 after Phase 8. After approval, Phase 10 covers economic MPC and process objectives.

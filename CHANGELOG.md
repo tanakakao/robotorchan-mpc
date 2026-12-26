@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added versioned streaming GP updates with drift detection, outlier and time-budget rejection and a matched fixed versus adaptive MPC example.
+
 - Added optional Gaussian state estimation for linear dynamics with missing and delayed sensor channels, plus a position-only MPC example.
 
 - Added finite-horizon feedback tubes for linear MPC, Gaussian risk allocation, bounded and sampled disturbance envelopes, and held-out trajectory violation intervals.

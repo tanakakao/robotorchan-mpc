@@ -15,8 +15,9 @@ Last updated 2026-12-26 UTC.
 | 9 Adaptive MPC | Integrated into main via PR #10 after [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9) |
 | 10 Economic MPC | Merged in [PR #10](https://github.com/tanakakao/robotorchan-mpc/pull/10) |
 | 11 Offline controller tuning | Merged in [PR #11](https://github.com/tanakakao/robotorchan-mpc/pull/11) |
-| 12 Monitoring and fallback | Ready for review in [PR #12](https://github.com/tanakakao/robotorchan-mpc/pull/12) |
-| 13–15 | Not started |
+| 12 Monitoring and fallback | Merged in [PR #12](https://github.com/tanakakao/robotorchan-mpc/pull/12) |
+| 13 Information-aware control | Ready for review in [PR #13](https://github.com/tanakakao/robotorchan-mpc/pull/13) |
+| 14–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -175,8 +176,21 @@ Base `54ec061c4a675b7dd5895af3912e24c13106527a`, branch `codex/phase12-monitorin
 - An isolated false positive at 1 s triggered one ramp step. With no alternative supplied, the same replay stopped at 1 s without an action. Bias at 4 s opened an event at 5 s. Missing, delayed and unsupported diagnostics interrupted recovery. Three consecutive normal readings closed the event at 12 s.
 - [Actions run 51922635479](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51922635479) at `622c404` passed all nine jobs. The anomaly integration ran on Ubuntu and Windows 3.11–3.13, GP on both at 3.12 and base distribution checks on Ubuntu 3.12. See PR #12 for the documentation follow-up.
 
+- PR #12 merged at `bbbd3a4` with [passing main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51930139410). Its simulation relies on a trustworthy primary sensor.
+
+## Phase 13 evidence
+
+Base `bbbd3a4cddbe66c215fc882a05974452838ce4b4`, branch `codex/phase13-information`, implementation `6453c64`, [PR #13](https://github.com/tanakakao/robotorchan-mpc/pull/13). No other PR was open at the start.
+
+- [Theory, guide and API](../docs/phase13.md) document finite-sequence enumeration, first-step and joint information in nats via public robotorchan qGaussianParameterInformationGain, and gain updates using the Phase 8 filter. No dependency changes.
+- `python -m pytest -q tests/test_information.py` passed 15 tests including independent log determinant and posterior checks at 1e−12, exact finite-set comparisons, invalid domains, deadline rejection, causal learning and actual state violations. Linux `python -m pytest -q` passed 193 on each of Python 3.11–3.13 with the existing Phase 5 BoTorch standardization warning. Lower-bound 3.11 passed 115 with 6 skipped and 2 deselected via `-m "not gp"`.
+- `ruff check .`, `ruff format --check .`, `uvx ty check src`, `python -m build --installer uv` and wheel dependency checks passed. A fresh Python 3.12 wheel passed 54 base tests and 15 information tests after adding the pinned CPU integration.
+- [Notebook](../examples/phase13.ipynb) executed via nbclient on Linux 3.12, Xeon Platinum 8573C and Torch 2.15.0 CPU. Seed 131 generated 32 paired ten-step paths. Both controllers learned from their own applied inputs and searched nine sequences per decision. All 64 runs completed without timeouts, fallback or state, input or rate violations beyond 1e−6.
+- At information weights 0 and 0.16 respectively, mean absolute gain error at 3 s was 0.193182 and 0.038277, final fixed-probe RMSE 0.014887 and 0.010788, and cumulative cost 0.286973 and 0.444816. The paired mean one-step RMSE change was −0.001617 (approximate 95% Student interval −0.004626 to 0.001392). See the guide for the complete comparison.
+- [Actions run 51930566188](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51930566188) at `6453c64` passed all nine jobs. Fast checks ran on Ubuntu and Windows 3.11–3.13, the pinned integration including Phase 13 on both at 3.12 and base distribution checks on Ubuntu 3.12. See PR #13 for the documentation follow-up.
+
 ## Limitations and next action
 
-The replay assumes a trustworthy primary sensor and an accurate nominal model. The scripted scores do not establish statistical false-positive rates. The fallback check does not enforce a combined deadline or prove physical safety, stability or recursive feasibility. Primary literature verification and project license approval remain open.
+Scalar state, exact readings, constant uncertain gain and independent Gaussian errors. The information reward approximates learning value. Optimality is limited to the finite set under nominal constraints. No Bayes-optimality, real-time, physical safety or recursive feasibility guarantee. Primary literature verification and project license approval remain open.
 
-Review Phase 12. After approval, Phase 13 covers information-aware control and matched nominal comparisons.
+Review Phase 13. After approval, Phase 14 covers a stateful virtual plant, sensor timing, fault replay and the optional twin integration audit.

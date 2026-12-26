@@ -2,6 +2,8 @@
 
 Use the [base installation](../README.md) and [thermal example](../examples/phase4.ipynb). The solver needs NumPy and SciPy. It accepts the [horizon and cost contracts](phase2.md) and [optional soft state band](phase3.md). OSQP remains specific to linear MPC.
 
+See [Phase 10](phase10.md) for linear prices and terminal bounds. The derivation here uses the default tracking objective.
+
 ## Discrete model
 
 Import `NonlinearDynamics(nx, nu, dt, transition, jacobian, nw=0)` from robotorchan_mpc. The callbacks take positional arguments (x, u, w, t, dt). The transition returns the **next state**, shape (nx,). The Jacobian returns a pair of arrays A = ∂f/∂x and B = ∂f/∂u of shapes (nx, nx) and (nx, nu). These are derivatives of the discrete transition including any integration step. There is no automatic continuous-time integration. Use finite NumPy float64 arrays.

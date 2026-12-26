@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional Gaussian state estimation for linear dynamics with missing and delayed sensor channels, plus a position-only MPC example.
+
 - Added finite-horizon feedback tubes for linear MPC, Gaussian risk allocation, bounded and sampled disturbance envelopes, and held-out trajectory violation intervals.
 
 - Added mapped GP residuals for physical transitions, a calibrated two-tank example and matched prediction and control checks.

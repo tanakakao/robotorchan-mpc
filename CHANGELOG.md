@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional anomaly monitoring, event recovery, explicit fallback validation and a motor diagnostic replay covering false alarms and unavailable readings.
+
 - Added offline manual, random and Bayesian MPC tuning with equal trial budgets, explicit failure accounting and an independent simulation comparison.
 
 - Added time-varying linear prices and terminal bounds to linear and nonlinear MPC, plus a matched pump scheduling example with electricity and wear accounting.

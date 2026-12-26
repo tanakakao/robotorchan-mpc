@@ -2,7 +2,11 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 11 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+**Phase 12 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+
+## Monitoring and fallback
+
+Install the qp extra and `requirements-anomaly.txt` to run the [motor sensor replay](examples/phase12.ipynb). The [monitoring guide](docs/phase12.md) covers rank calibration, event recovery, abstention and validation of a named fallback sequence. A blocked decision provides no action.
 
 ## Offline controller tuning
 

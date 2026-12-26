@@ -2,7 +2,11 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 9 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+**Phase 10 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+
+## Economic MPC
+
+Set `state_prices` or `input_prices` on `QuadraticCost` to price absolute trajectories. Use `terminal_bounds` on `HorizonProblem` for a closing inventory requirement. See the [economic objective and API](docs/phase10.md) and [time-of-use pump comparison](examples/phase10.ipynb) with the qp extra.
 
 ## Adaptive MPC
 

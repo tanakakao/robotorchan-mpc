@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added time-varying linear prices and terminal bounds to linear and nonlinear MPC, plus a matched pump scheduling example with electricity and wear accounting.
+
 - Added versioned streaming GP updates with drift detection, outlier and time-budget rejection and a matched fixed versus adaptive MPC example.
 
 - Added optional Gaussian state estimation for linear dynamics with missing and delayed sensor channels, plus a position-only MPC example.

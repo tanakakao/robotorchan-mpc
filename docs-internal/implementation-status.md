@@ -11,9 +11,10 @@ Last updated 2026-12-26 UTC.
 | 5 GP dynamics | Merged in [PR #5](https://github.com/tanakakao/robotorchan-mpc/pull/5) |
 | 6 Physics and GP discrepancy | Merged in [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6) |
 | 7 Robust and stochastic linear MPC | Merged in [PR #7](https://github.com/tanakakao/robotorchan-mpc/pull/7) |
-| 8 State estimation | Ready for review in [PR #8](https://github.com/tanakakao/robotorchan-mpc/pull/8) |
-| 9 Adaptive MPC | Ready for review in [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9) |
-| 10–15 | Not started |
+| 8 State estimation | Merged in [PR #8](https://github.com/tanakakao/robotorchan-mpc/pull/8) |
+| 9 Adaptive MPC | Merged into the Phase 8 branch in [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9) |
+| 10 Economic MPC | Ready for review in [PR #10](https://github.com/tanakakao/robotorchan-mpc/pull/10) |
+| 11–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -133,8 +134,21 @@ Base `6404db2e79ed7dcfa711ffc61da85453970df068` on `codex/phase8-estimation`, br
 - Mean post-change state RMSE was 0.222015 fixed and 0.116657 adaptive. The mean paired change was −0.105358 (approximate Student 95% interval −0.110498 to −0.100218). Mean full-run squared input sum rose from 0.421204 to 0.787527. These results describe one scalar load change with exact state observations.
 - [Implementation CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51910836503) started at `b80671b`. Distribution and Windows 3.11 fast checks passed while other jobs were pending at documentation time. See PR #9 for final checks.
 
+- PR #8 merged into main at `277f2c1` with [passing main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51918121273). PR #9 passed [all nine jobs](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51911067134) and then merged into `codex/phase8-estimation` at `989827a`. PR #10 includes this merge to bring Phase 9 into main.
+
+## Phase 10 evidence
+
+Branch `codex/phase10-economic` from `989827a3d4fb5090418488742f2a6d9c809ba165`, implementation `b4af4f6`, [PR #10](https://github.com/tanakakao/robotorchan-mpc/pull/10) targeting main. No PR was open at the start.
+
+- [Theory, guide and API](../docs/phase10.md) cover signed prices on physical trajectories and terminal bounds in OSQP, SLSQP, independent plan checks and scenario replay. No new dependencies. The analytic dispatch exposed a 4.88e−6 input error at SLSQP's original objective tolerance. Pinned terminal components now use explicit equalities and a tighter 1e−13 solver tolerance. Both solvers matched (0.65, 0.35) within the original absolute test tolerance of 1e−7.
+- `python -m pytest -q tests/test_economic.py` passed 15 cases, including independent derivatives, invalid schedules and infeasibility. Linux `python -m pytest -q` passed 143 tests each on Python 3.11–3.13 with the existing Phase 5 BoTorch standardization warning. Lower-bound 3.11 passed 97 with 4 modules skipped and 2 tests deselected via `-m "not gp"`.
+- `ruff check .`, `ruff format --check .`, `uvx ty check src`, `python -m build --installer uv` and wheel dependency checks passed. Fresh 3.12 wheel passed 54 base tests and 15 economic tests after adding OSQP.
+- [Notebook](../examples/phase10.ipynb) executed via nbclient on Linux 3.12 with NumPy 2.5.5, SciPy 1.18.1 and OSQP 1.1.3. Seed 101 generated 24 held-out paired withdrawal schedules. All 48 four-hour runs completed within per-solve deadlines of two seconds without fallback or constraint violations beyond 1e−6. Both policies delivered the same volume and restored 2 m³.
+- Mean electricity plus wear was USD 1.242708 tracking and 0.709755 economic. Mean paired savings were USD 0.532953 (approximate Student 95% interval 0.521126–0.544780). Mean inventory RMSE rose from 0.014930 to 0.581315 m³.
+- [Actions run 51918563933](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51918563933) at `b4af4f6` passed all nine jobs. Fast checks ran on Ubuntu and Windows 3.11–3.13, pinned integration on both at 3.12 and distribution on Ubuntu 3.12. See PR #10 for the documentation follow-up.
+
 ## Limitations and next action
 
-One sequential writer, scalar state and fixed GP basis. The time gate rejects late results without preemption. The outlier threshold may reject genuine large shifts. No stability, recursive feasibility or deployment guarantee. Windows upstream integration runs are limited to Python 3.12. Primary literature verification and project license approval remain open.
+The example assumes announced demand and tariff schedules, constant pump efficiency and perfect inventory measurements. The economic objective retains a positive definite quadratic input weight. No general savings, stability, recursive feasibility or deployment guarantee. Primary literature verification and project license approval remain open.
 
-Review Phase 9 after Phase 8. After approval, Phase 10 covers economic MPC and process objectives.
+Review Phase 10. After approval, Phase 11 covers matched manual, random and Bayesian controller tuning.

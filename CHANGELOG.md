@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added finite-action information-aware MPC, online Gaussian gain updates and a matched comparison of learning, prediction and cumulative control costs.
+
 - Added optional anomaly monitoring, event recovery, explicit fallback validation and a motor diagnostic replay covering false alarms and unavailable readings.
 
 - Added offline manual, random and Bayesian MPC tuning with equal trial budgets, explicit failure accounting and an independent simulation comparison.

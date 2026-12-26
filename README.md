@@ -2,7 +2,11 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 12 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+**Phase 13 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+
+## Information-aware MPC
+
+With the [pinned CPU integration](#development-checks-and-phase-1-probes), use `InformationMPC` from `robotorchan_mpc.information` to price learning about uncertain input gains. See the [objective, API and assumptions](docs/phase13.md) and [paired identification notebook](examples/phase13.ipynb).
 
 ## Monitoring and fallback
 

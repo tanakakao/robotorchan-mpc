@@ -34,9 +34,9 @@ import robotorchan_twin as rt
 
 rotor = rt.create_equipment()
 t = np.arange(501) / 5000
-f = rt.harmonic_force(rotor, t, node=2, direction="x", frequency_hz=30., amplitude_n=1.)
-whole = rt.time_response(rotor, 1800., t, f)
-restart = rt.time_response(rotor, 1800., t[:251], f[250:])
+f = rt.harmonic_force(rotor, t, node=2, direction="x", frequency_hz=30.0, amplitude_n=1.0)
+whole = rt.time_response(rotor, 1800.0, t, f)
+restart = rt.time_response(rotor, 1800.0, t[:251], f[250:])
 print(np.linalg.norm(whole.displacement[250]), np.linalg.norm(restart.displacement[0]))
 print(np.max(np.abs(whole.displacement[250:] - restart.displacement)))
 ```

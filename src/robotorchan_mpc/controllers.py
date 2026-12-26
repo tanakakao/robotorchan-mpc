@@ -39,6 +39,7 @@ class HorizonProblem:
     state_bounds: Box
     input_bounds: Box
     change_bounds: Box | None = None
+    terminal_bounds: Box | None = None
     W: Array | None = None
     t0: float = 0.0
     soft_state_bounds: Box | None = None
@@ -55,6 +56,7 @@ class HorizonProblem:
         check("previous", self.previous, nu)
         check("u_ref", self.u_ref, None, nu)
         check("x_ref", self.x_ref, len(self.u_ref) + 1, nx)
+        self.cost.check_horizon(len(self.u_ref))
         self.model.check_disturbances(self.W, len(self.u_ref))
         if self.tube is not None:
             if not isinstance(self.model, LinearDynamics):
@@ -69,6 +71,14 @@ class HorizonProblem:
             raise ValueError("bound dimensions disagree with model")
         if self.change_bounds is not None and len(self.change_bounds.lower) != nu:
             raise ValueError("input change bounds disagree with model")
+        if self.terminal_bounds is not None:
+            terminal = self.terminal_bounds
+            if (
+                len(terminal.lower) != nx
+                or np.any(terminal.lower < self.state_bounds.lower)
+                or np.any(terminal.upper > self.state_bounds.upper)
+            ):
+                raise ValueError("terminal bounds must lie inside the hard state box")
         if self.soft_state_bounds is not None:
             box = self.soft_state_bounds
             if (
@@ -86,6 +96,15 @@ class HorizonProblem:
             value = getattr(self, name)
             if value is not None:
                 object.__setattr__(self, name, snapshot(value))
+
+    def state_limits(self) -> tuple[Array, Array]:
+        """Return physical lower and upper limits including any final inventory requirement."""
+        lower = np.tile(self.state_bounds.lower, (len(self.x_ref), 1))
+        upper = np.tile(self.state_bounds.upper, (len(self.x_ref), 1))
+        if self.terminal_bounds is not None:
+            lower[-1] = self.terminal_bounds.lower
+            upper[-1] = self.terminal_bounds.upper
+        return lower, upper
 
 
 @dataclass(frozen=True, eq=False)
@@ -142,6 +161,8 @@ class PlanResult:
                 w = None if p.W is None else p.W[k]
                 h[k + 1] = X[k + 1] - p.model.step(X[k], U[k], w=w, t=p.t0 + k * p.model.dt)
         gx = p.state_bounds.residual(X)
+        if p.terminal_bounds is not None:
+            gx[-1] = p.terminal_bounds.residual(X[-1:])[0]
         gu = p.input_bounds.residual(U)
         if p.margins is not None:
             gx += p.margins.state

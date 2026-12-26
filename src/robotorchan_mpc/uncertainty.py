@@ -162,6 +162,8 @@ def evaluate_scenarios(
             state += m.E @ p.W[k]
         bad |= np.any(p.state_bounds.residual(state) > plan.atol, axis=1)
         previous = applied
+    if p.terminal_bounds is not None:
+        bad |= np.any(p.terminal_bounds.residual(state) > plan.atol, axis=1)
     failures = int(bad.sum())
     ci = binomtest(failures, count).proportion_ci(confidence_level=confidence, method="exact")
     return ViolationReport(failures, count, failures / count, (float(ci.low), float(ci.high)))

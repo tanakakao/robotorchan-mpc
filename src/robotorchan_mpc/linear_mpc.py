@@ -36,6 +36,12 @@ def _assemble(p: HorizonProblem) -> tuple[sp.csc_matrix, Array, sp.csc_matrix, A
         H += delta.T @ S @ delta
         q -= delta.T @ (S @ offset)
 
+    # q is doubled below along with the quadratic Hessian.
+    if c.state_prices is not None:
+        q += 0.5 * (X.T @ c.state_prices.ravel())
+    if c.input_prices is not None:
+        q += 0.5 * (U.T @ c.input_prices.ravel())
+
     # Initial condition, then x[k+1] - A x[k] - B u[k] = E w[k].
     dynamics = X[nx:] - sp.kron(sp.eye(n), m.A) @ X[:-nx] - sp.kron(sp.eye(n), m.B) @ U
     forcing = np.zeros(n * nx)
@@ -44,16 +50,17 @@ def _assemble(p: HorizonProblem) -> tuple[sp.csc_matrix, Array, sp.csc_matrix, A
     rows = [X[:nx], dynamics, X, U]
     mx = 0.0 if p.margins is None else p.margins.state
     mu = 0.0 if p.margins is None else p.margins.control
+    xmin, xmax = p.state_limits()
     lower = [
         p.x0,
         forcing,
-        (np.tile(p.state_bounds.lower, (n + 1, 1)) + mx).ravel(),
+        (xmin + mx).ravel(),
         (np.tile(p.input_bounds.lower, (n, 1)) + mu).ravel(),
     ]
     upper = [
         p.x0,
         forcing,
-        (np.tile(p.state_bounds.upper, (n + 1, 1)) - mx).ravel(),
+        (xmax - mx).ravel(),
         (np.tile(p.input_bounds.upper, (n, 1)) - mu).ravel(),
     ]
     if p.change_bounds is not None:

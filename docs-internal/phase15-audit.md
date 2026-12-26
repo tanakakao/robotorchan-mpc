@@ -44,4 +44,4 @@ The API review corrected the Phase 2 signatures for price arrays, slack and addi
 
 ## Release decision
 
-Keep 0.1.0.dev0 for research. Publication is blocked pending owner approval of licensing (BSD-3-Clause is proposed), release scope and version. Confirm redistribution terms, add approved license metadata and text, review outstanding scientific limitations, rebuild and recheck the selected revision before any tag or upload. No safety certification or real-time guarantee.
+The owner approved BSD-3-Clause and v0.1.0 for the research and simulation scope after PR #15 merged. The [license](../LICENSE) covers this project. Dependencies are installed separately under their own terms. The archived benchmark retains its original 0.1.0.dev0 provenance. No safety certification or real-time guarantee.

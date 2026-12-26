@@ -4,7 +4,9 @@ build-backend = "hatchling.build"
 
 [project]
 name = "robotorchan-mpc"
-version = "0.1.0.dev0"
+version = "0.1.0"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 description = "Model predictive control, simulation and learning-based control research"
 readme = "README.md"
 requires-python = ">=3.11"

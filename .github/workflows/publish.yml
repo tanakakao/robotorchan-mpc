@@ -1,81 +1,33 @@
-name: Publish v0.1.0
+name: Publish v0.1.0 to PyPI
 
-on:
-  push:
-    branches: [codex/publish-v0.1.0]
-    paths: [.github/workflows/publish.yml]
-  workflow_dispatch:
-    inputs:
-      destination:
-        description: Release destination
-        type: choice
-        options: [github, pypi]
-        required: true
+on: workflow_dispatch
 
 permissions: {}
 
 concurrency: publish-v0.1.0
 
 jobs:
-  build:
-    if: github.repository == 'tanakakao/robotorchan-mpc' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: e25da3a76c5bc07644a01d61c79dee8b227c6c28
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12.14"
-      - run: python -m pip install build==1.6.1 hatchling==1.33.0
-      - run: python -m build --no-isolation
-      - working-directory: dist
-        run: |
-          cat >SHA256SUMS <<'SUMS'
-          c69ae266f6804fac036ea3fd115331c32a4d805d6794785a7a9f0e099c444053  robotorchan_mpc-0.1.0-py3-none-any.whl
-          a094b77e93253ef2bfcde0f1539a4f44d8f70978975a4630f32550ef379e95c4  robotorchan_mpc-0.1.0.tar.gz
-          SUMS
-          sha256sum --check SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: verified-release
-          path: dist/
-          if-no-files-found: error
-
-  github-release:
-    needs: build
-    if: github.event_name == 'push' || inputs.destination == 'github'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: verified-release
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          sha256sum --check SHA256SUMS
-          test "$(gh release view v0.1.0 --json targetCommitish --jq .targetCommitish)" = e25da3a76c5bc07644a01d61c79dee8b227c6c28
-          gh release upload v0.1.0 *.whl *.tar.gz SHA256SUMS
-
   pypi:
-    needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.destination == 'pypi'
+    if: github.repository == 'tanakakao/robotorchan-mpc' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: verified-release
-      - run: |
-          sha256sum --check SHA256SUMS
-          mkdir dist
-          mv *.whl *.tar.gz dist/
+      - name: Download and verify the approved release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test "$(gh api repos/$GH_REPO/commits/v0.1.0 --jq .sha)" = e25da3a76c5bc07644a01d61c79dee8b227c6c28
+          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = false
+          gh release download v0.1.0 --dir dist \
+            --pattern robotorchan_mpc-0.1.0-py3-none-any.whl \
+            --pattern robotorchan_mpc-0.1.0.tar.gz
+          cd dist
+          sha256sum --check <<'SUMS'
+          c69ae266f6804fac036ea3fd115331c32a4d805d6794785a7a9f0e099c444053  robotorchan_mpc-0.1.0-py3-none-any.whl
+          a094b77e93253ef2bfcde0f1539a4f44d8f70978975a4630f32550ef379e95c4  robotorchan_mpc-0.1.0.tar.gz
+          SUMS
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

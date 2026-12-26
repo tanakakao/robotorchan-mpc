@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated 2026-12-24 UTC.
+Last updated 2026-12-26 UTC.
 
 | Phase | Gate verdict |
 |---|---|
@@ -8,8 +8,9 @@ Last updated 2026-12-24 UTC.
 | 2 Linear prediction and contracts | Merged in [PR #2](https://github.com/tanakakao/robotorchan-mpc/pull/2) |
 | 3 Linear MPC | Merged in [PR #3](https://github.com/tanakakao/robotorchan-mpc/pull/3) |
 | 4 Nonlinear MPC | Merged in [PR #4](https://github.com/tanakakao/robotorchan-mpc/pull/4) |
-| 5 GP dynamics | Ready for review in [PR #5](https://github.com/tanakakao/robotorchan-mpc/pull/5) |
-| 6–15 | Not started |
+| 5 GP dynamics | Merged in [PR #5](https://github.com/tanakakao/robotorchan-mpc/pull/5) |
+| 6 Physics and GP discrepancy | Ready for review in [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6) |
+| 7–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -73,8 +74,20 @@ Base `e29516f20c556cf9ae0f68aefdaa35e774cb71f9`, branch `codex/phase5-gp-mpc`, i
 - Linux `python -m pytest -q` passed 84 tests per Python 3.11, 3.12 and 3.13 with one standardization warning. The lower-bound 3.11 environment passed 75, skipped the Torch-dependent module and deselected 2 via `-m "not gp"`. Ruff lint and format checks, `ty check src` and `python -m build --installer uv` passed. Fresh wheel passed 54 base tests and 9 GP tests with pinned dependencies. Repository-wide `-m gp` initially failed collection without OSQP. Both GP files passed directly without OSQP, and marker selection passed after installing OSQP.
 - [Actions run 51679430470](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51679430470) at `4143dfd` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
 
+Phase 5 merged at `f44f17c`. [Main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51680358235) passed.
+
+## Phase 6 evidence
+
+Base `f44f17c7d0e91e24563719fe0674a67f6818108b`, branch `codex/phase6-hybrid`, implementation `b8db020`, [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6). No other PR was open at the start.
+
+- [Theory and API](../docs/phase6.md) describe the additive residual, mapped covariance, physical units and upstream Gaussian calibration. No new dependencies.
+- `python -m pytest -q tests/test_hybrid.py` passed 5 tests. The calibrated rate 0.18852076 per second matched independent NumPy regression within 1e−7. Conditional means and transfer variance agreed within 1e−8 L and 1e−10 L². Checked Jacobians, malformed maps, pump conversion, conserved total volume and its covariance projection. Each controller completed four matched feedback steps without rejection.
+- [Notebook](../examples/phase6.ipynb) executed via nbclient on Linux Python 3.12. Training seed 17, 25 metered transfers. Evaluation seed 42, 32 held-out four-step scenarios. Tank 1 RMSE in mL with conditional 95% scenario bootstrap intervals (2,000 paired resamples, seed 43) was 9.10 [6.37, 11.54] for calibrated physics, 2.29 [1.85, 2.75] for GP-only and 2.02 [1.62, 2.41] for the hybrid. All models shared the tank balance. No general ranking is inferred.
+- Linux `python -m pytest -q` passed 89 tests per Python 3.11, 3.12 and 3.13 with the existing Phase 5 variational standardization warning. Lower-bound 3.11 passed 75 with 2 modules skipped and 2 tests deselected via `-m "not gp"`. Ruff lint and format checks, `ty check src`, `python -m build --installer uv` and wheel dependency checks passed. A fresh wheel installation passed 54 base tests and 14 GP tests without OSQP.
+- [Actions run 51893509643](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51893509643) at `b8db020` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
+
 ## Limitations and next action
 
-The controller uses only the GP mean. First-order uncertainty assumes a known initial state, fixed inputs and no process or measurement noise. No general path samples, probability guarantees, fallback or live actuation. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
+The tank calibration uses fixed kernel parameters and a point estimate of the physical coefficient. Model discrepancy and parameter effects can be confounded. No general positivity, safety, recursive feasibility or deployment guarantees. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
 
-Review Phase 5. After approval, Phase 6 covers physical nominal dynamics plus GP discrepancy, calibration, invariants and matched baselines.
+Review Phase 6. After approval, Phase 7 covers robust and stochastic MPC, constraint tightening, chance constraints and scenarios.

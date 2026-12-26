@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added mapped GP residuals for physical transitions, a calibrated two-tank example and matched prediction and control checks.
+
 - Added optional exact and variational GP mean dynamics, a SciPy adapter, correlated first-order trajectory covariance and a closed-loop notebook.
 
 - Added differentiable discrete nonlinear models and a SciPy single-shooting controller with state, input and input-change constraints, soft state bands and a thermal example.

@@ -2,6 +2,8 @@
 
 import json
 import re
+import tomllib
+from importlib.metadata import distribution
 from pathlib import Path
 
 import robotorchan_mpc as mpc
@@ -43,3 +45,12 @@ def test_local_links():
             if anchor:
                 headings = re.findall(r"^#+ (.+)$", dest.read_text(encoding="utf8"), re.M)
                 assert anchor in [h.lower().replace(" ", "-") for h in headings], (path, link)
+
+
+def test_installed_metadata():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf8"))["project"]
+    package = distribution(project["name"])
+    assert package.version == project["version"]
+    assert package.metadata["License-Expression"] == "BSD-3-Clause"
+    assert package.metadata.get_all("License-File") == ["LICENSE"]
+    assert package.read_text("licenses/LICENSE") == (ROOT / "LICENSE").read_text(encoding="utf8")

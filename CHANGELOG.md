@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
+
+Initial research release under the [BSD-3-Clause license](LICENSE).
 
 - Added a paired OSQP, SciPy SLSQP and clipped LQR benchmark, notebook replay, local documentation checks and separate wheel and source archive tests. Expanded GP CI to Python 3.11–3.13.
 

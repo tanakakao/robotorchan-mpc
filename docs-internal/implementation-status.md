@@ -18,7 +18,7 @@ Last updated 2026-12-26 UTC.
 | 12 Monitoring and fallback | Merged in [PR #12](https://github.com/tanakakao/robotorchan-mpc/pull/12) |
 | 13 Information-aware control | Merged in [PR #13](https://github.com/tanakakao/robotorchan-mpc/pull/13) |
 | 14 Stateful virtual plant | Merged in [PR #14](https://github.com/tanakakao/robotorchan-mpc/pull/14) |
-| 15 Benchmark and release audit | Ready for review in [PR #15](https://github.com/tanakakao/robotorchan-mpc/pull/15). Release approval pending |
+| 15 Benchmark and release audit | Merged in [PR #15](https://github.com/tanakakao/robotorchan-mpc/pull/15). Owner approved BSD-3-Clause and v0.1.0 |
 
 ## Phase 1 evidence
 
@@ -218,4 +218,4 @@ Base `72f745660b750c53ff5aeaae9b9489631382fd4b`, branch `codex/phase15-release-a
 
 ## Limitations and next action
 
-Review PR #15 and the [release decision](phase15-audit.md#release-decision). The planned phases end here. Owner approval of license, version and release scope remains open. Some external sources remain unverified. Research and simulation only, with no real-time, stability, safety or recursive feasibility guarantee.
+PR #15 merged at `cbd9181` with [passing main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51936180444). See the [release decision](phase15-audit.md#release-decision). Some external sources remain unverified. Research and simulation only, with no real-time, stability, safety or recursive feasibility guarantee.

@@ -2,7 +2,9 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 15 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+**Version 0.1.0** · [BSD-3-Clause](LICENSE)
+
+Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
 
 ## Reproducing the comparisons
 

@@ -83,6 +83,8 @@ class NonlinearMPC:
         """Minimize from an explicit input guess or the input reference, clipped to bounds."""
         start = perf_counter()
         p = problem
+        if p.tube is not None:
+            raise ValueError("use LinearMPC for feedback tubes")
         guess = (
             p.u_ref
             if initial_inputs is None

@@ -2,7 +2,11 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 8 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+**Phase 9 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+
+## Adaptive MPC
+
+With the [pinned integration](#development-checks-and-phase-1-probes), use `AdaptiveResidual` from `robotorchan_mpc.adaptation` to update a scalar GP residual between decisions. Each solve keeps a fixed model version. The [guide](docs/phase9.md) explains drift detection and update rejection. The [notebook](examples/phase9.ipynb) compares fixed and adaptive control after a load change.
 
 ## State estimation for linear MPC
 

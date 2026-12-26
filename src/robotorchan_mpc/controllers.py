@@ -10,6 +10,7 @@ from ._validation import Array, check, scalar, snapshot
 from .constraints import Box
 from .costs import QuadraticCost, input_changes
 from .dynamics import LinearDynamics, NonlinearDynamics
+from .uncertainty import FeedbackTube, Margins
 
 
 class SolveStatus(Enum):
@@ -42,6 +43,8 @@ class HorizonProblem:
     t0: float = 0.0
     soft_state_bounds: Box | None = None
     slack_weights: Array | None = None
+    tube: FeedbackTube | None = None
+    margins: Margins | None = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         if not isinstance(self.model_version, str) or not self.model_version.strip():
@@ -53,6 +56,13 @@ class HorizonProblem:
         check("u_ref", self.u_ref, None, nu)
         check("x_ref", self.x_ref, len(self.u_ref) + 1, nx)
         self.model.check_disturbances(self.W, len(self.u_ref))
+        if self.tube is not None:
+            if not isinstance(self.model, LinearDynamics):
+                raise TypeError("tube requires a linear model")
+            margins = self.tube.margins(
+                self.model, len(self.u_ref), rate_limits=self.change_bounds is not None
+            )
+            object.__setattr__(self, "margins", margins)
         if self.cost.Q.shape[0] != nx or self.cost.R.shape[0] != nu:
             raise ValueError("cost dimensions disagree with model")
         if len(self.state_bounds.lower) != nx or len(self.input_bounds.lower) != nu:
@@ -133,6 +143,9 @@ class PlanResult:
                 h[k + 1] = X[k + 1] - p.model.step(X[k], U[k], w=w, t=p.t0 + k * p.model.dt)
         gx = p.state_bounds.residual(X)
         gu = p.input_bounds.residual(U)
+        if p.margins is not None:
+            gx += p.margins.state
+            gu += p.margins.control
         violation = max(np.max(abs(h)), np.max(gx), np.max(gu))
         if p.soft_state_bounds is not None and p.slack_weights is not None:
             slack = snapshot(check("slack", self.slack, *X.shape))
@@ -148,6 +161,8 @@ class PlanResult:
             raise ValueError("unexpected slack for a hard problem")
         if p.change_bounds is not None:
             gd = p.change_bounds.residual(input_changes(U, p.previous))
+            if p.margins is not None and p.margins.change is not None:
+                gd += p.margins.change
             violation = max(violation, np.max(gd))
             object.__setattr__(self, "change_residual", snapshot(gd))
         object.__setattr__(self, "X", X)

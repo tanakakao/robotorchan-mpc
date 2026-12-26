@@ -2,7 +2,13 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 6 research preview.** Solve linear and nonlinear tracking problems and combine calibrated physical dynamics with learned GP corrections. No automatic fallback or live equipment interface.
+**Phase 7 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. No automatic fallback or live equipment interface.
+
+## Robust and stochastic linear MPC
+
+Install the qp extra. Pass a `FeedbackTube` from `robotorchan_mpc.uncertainty` as `tube=` on a linear HorizonProblem. LinearMPC tightens state, input and input-change bounds. Use independent paths with `evaluate_scenarios` to measure trajectory violations.
+
+See the [feedback assumptions and API](docs/phase7.md) and [held-out scenario notebook](examples/phase7.ipynb).
 
 ## Physical dynamics and GP residuals
 

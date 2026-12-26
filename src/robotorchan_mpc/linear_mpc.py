@@ -42,12 +42,25 @@ def _assemble(p: HorizonProblem) -> tuple[sp.csc_matrix, Array, sp.csc_matrix, A
     if p.W is not None and m.E is not None:
         forcing = (p.W @ m.E.T).ravel()
     rows = [X[:nx], dynamics, X, U]
-    lower = [p.x0, forcing, np.tile(p.state_bounds.lower, n + 1), np.tile(p.input_bounds.lower, n)]
-    upper = [p.x0, forcing, np.tile(p.state_bounds.upper, n + 1), np.tile(p.input_bounds.upper, n)]
+    mx = 0.0 if p.margins is None else p.margins.state
+    mu = 0.0 if p.margins is None else p.margins.control
+    lower = [
+        p.x0,
+        forcing,
+        (np.tile(p.state_bounds.lower, (n + 1, 1)) + mx).ravel(),
+        (np.tile(p.input_bounds.lower, (n, 1)) + mu).ravel(),
+    ]
+    upper = [
+        p.x0,
+        forcing,
+        (np.tile(p.state_bounds.upper, (n + 1, 1)) - mx).ravel(),
+        (np.tile(p.input_bounds.upper, (n, 1)) - mu).ravel(),
+    ]
     if p.change_bounds is not None:
         rows.append(delta)
-        lower.append(offset + np.tile(p.change_bounds.lower, n))
-        upper.append(offset + np.tile(p.change_bounds.upper, n))
+        md = 0.0 if p.margins is None or p.margins.change is None else p.margins.change.ravel()
+        lower.append(offset + np.tile(p.change_bounds.lower, n) + md)
+        upper.append(offset + np.tile(p.change_bounds.upper, n) - md)
     if p.soft_state_bounds is not None and p.slack_weights is not None:
         slack = identity[-size_s:]
         H += slack.T @ sp.diags(np.tile(p.slack_weights, n + 1)) @ slack
@@ -106,6 +119,13 @@ class LinearMPC:
             with np.errstate(over="raise", invalid="raise"):
                 guess = None if warm_start is None else _shift(problem, warm_start)
                 P, q, A, lower, upper = _assemble(problem)
+                if np.any(lower > upper):
+                    return PlanResult(
+                        problem,
+                        SolveStatus.INFEASIBLE,
+                        atol=self.atol,
+                        solve_seconds=perf_counter() - start,
+                    )
                 solver = osqp.OSQP()
                 options = {}
                 if self.deadline_seconds is not None:

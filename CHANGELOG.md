@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added finite-horizon feedback tubes for linear MPC, Gaussian risk allocation, bounded and sampled disturbance envelopes, and held-out trajectory violation intervals.
+
 - Added mapped GP residuals for physical transitions, a calibrated two-tank example and matched prediction and control checks.
 
 - Added optional exact and variational GP mean dynamics, a SciPy adapter, correlated first-order trajectory covariance and a closed-loop notebook.

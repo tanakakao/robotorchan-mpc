@@ -9,8 +9,9 @@ Last updated 2026-12-26 UTC.
 | 3 Linear MPC | Merged in [PR #3](https://github.com/tanakakao/robotorchan-mpc/pull/3) |
 | 4 Nonlinear MPC | Merged in [PR #4](https://github.com/tanakakao/robotorchan-mpc/pull/4) |
 | 5 GP dynamics | Merged in [PR #5](https://github.com/tanakakao/robotorchan-mpc/pull/5) |
-| 6 Physics and GP discrepancy | Ready for review in [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6) |
-| 7–15 | Not started |
+| 6 Physics and GP discrepancy | Merged in [PR #6](https://github.com/tanakakao/robotorchan-mpc/pull/6) |
+| 7 Robust and stochastic linear MPC | Ready for review in [PR #7](https://github.com/tanakakao/robotorchan-mpc/pull/7) |
+| 8–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -86,8 +87,28 @@ Base `f44f17c7d0e91e24563719fe0674a67f6818108b`, branch `codex/phase6-hybrid`, i
 - Linux `python -m pytest -q` passed 89 tests per Python 3.11, 3.12 and 3.13 with the existing Phase 5 variational standardization warning. Lower-bound 3.11 passed 75 with 2 modules skipped and 2 tests deselected via `-m "not gp"`. Ruff lint and format checks, `ty check src`, `python -m build --installer uv` and wheel dependency checks passed. A fresh wheel installation passed 54 base tests and 14 GP tests without OSQP.
 - [Actions run 51893509643](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51893509643) at `b8db020` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
 
+Phase 6 merged at `96f329b`. [Main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51894816884) passed.
+
+## Phase 7 evidence
+
+Base `96f329b0e9091865690ab5ab4efadb77ee6a8d87`, branch `codex/phase7-risk`, implementation `20e5bc2`, [PR #7](https://github.com/tanakakao/robotorchan-mpc/pull/7). No other PR was open at the start.
+
+- [Theory, API and guide](../docs/phase7.md) describe fixed error feedback, per-stage state/input/change margins, the disturbance model, Gaussian risk allocation and held-out evaluation. No new dependencies.
+- `python -m pytest -q tests/test_uncertainty.py` passed 7 cases. Verified a projected normal quantile at variance 3, singular temporal covariance, active input and change limits, independent physical replay and infeasibility. For the integrator with K = −0.5 and disturbance radius 0.1, the radius 0.2 error box passed the invariance check. All eight three-step disturbance vertices satisfied the original bounds.
+- [Notebook](../examples/phase7.ipynb) executed via nbclient on Python 3.12. All four plans were accepted. A three-step normalized integrator with exact state feedback for the tube designs used 100 design scenarios (seed 17) and 5,000 independent common held-out Gaussian paths (seed 31, standard deviation 0.08). Results below count any hard violation beyond 1e−6 per path. Exact 95% binomial intervals are conditional on each fixed policy.
+
+| Policy | Violations / 5,000 | Rate (95% interval) | Nominal cost |
+|---|---:|---:|---:|
+| Open-loop nominal | 2976 | 59.52% (58.14–60.88%) | 3.0904 |
+| Bounded, radius 0.1 | 321 | 6.42% (5.76–7.14%) | 3.5722 |
+| Gaussian, 10% budget | 55 | 1.10% (0.83–1.43%) | 3.8017 |
+| Scenario envelope | 107 | 2.14% (1.76–2.58%) | 3.7219 |
+
+- Linux `python -m pytest -q` passed 96 tests per Python 3.11, 3.12 and 3.13 with the existing Phase 5 variational standardization warning. Lower-bound 3.11 passed 82 with 2 modules skipped and 2 tests deselected via `-m "not gp"`. Ruff lint and format checks, `ty check src`, `python -m build --installer uv` and wheel dependency checks passed. Fresh wheel passed 54 base tests and 7 new tests after installing OSQP.
+- [Actions run 51895189489](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51895189489) at `20e5bc2` passed all nine jobs. Fast suites ran on Ubuntu and Windows Python 3.11–3.13, GP on both at 3.12 and the installed base wheel on Ubuntu 3.12. See the PR for the documentation follow-up.
+
 ## Limitations and next action
 
-The tank calibration uses fixed kernel parameters and a point estimate of the physical coefficient. Model discrepancy and parameter effects can be confounded. No general positivity, safety, recursive feasibility or deployment guarantees. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
+Gaussian evaluation stresses the bounded design beyond its assumed support. One finite-horizon policy comparison gives no general ranking, stability, recursive feasibility or deployment guarantee. No terminal nominal invariant set or uncertain initial estimate is modeled. Primary literature verification and project license approval remain open. Windows GP runs are limited to Python 3.12.
 
-Review Phase 6. After approval, Phase 7 covers robust and stochastic MPC, constraint tightening, chance constraints and scenarios.
+Review Phase 7. After approval, Phase 8 covers estimation, partial observations and delayed or missing measurements.

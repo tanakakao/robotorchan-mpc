@@ -17,8 +17,8 @@ Last updated 2026-12-26 UTC.
 | 11 Offline controller tuning | Merged in [PR #11](https://github.com/tanakakao/robotorchan-mpc/pull/11) |
 | 12 Monitoring and fallback | Merged in [PR #12](https://github.com/tanakakao/robotorchan-mpc/pull/12) |
 | 13 Information-aware control | Merged in [PR #13](https://github.com/tanakakao/robotorchan-mpc/pull/13) |
-| 14 Stateful virtual plant | Ready for review in [PR #14](https://github.com/tanakakao/robotorchan-mpc/pull/14) |
-| 15 | Not started |
+| 14 Stateful virtual plant | Merged in [PR #14](https://github.com/tanakakao/robotorchan-mpc/pull/14) |
+| 15 Benchmark and release audit | Ready for review in [PR #15](https://github.com/tanakakao/robotorchan-mpc/pull/15). Release approval pending |
 
 ## Phase 1 evidence
 
@@ -203,8 +203,19 @@ Base `ef02e4879dcfe9c50c679920943cba99e046c408`, branch `codex/phase14-virtual-p
 - A separate seed 141 stress case started partial drive loss at tick 12. The delivered voltage changed by −4.1933 V against a 3 V limit. The replay recorded the violation and stopped. No fallback was applied.
 - [Initial Actions run](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51931892369) flagged formatting in the audit code block added after the initial local checks. The documentation follow-up formats the probe and reruns Ruff lint and format checks. See the PR for the corrected CI revision.
 
+- Limits include known loads, immediate voltage telemetry, simplified motor dynamics, a nominal estimator and retrospective violation checks.
+- [Corrected PR checks](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51932083607) passed. PR #14 merged at `72f7456` with [passing main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51934113413).
+
+## Phase 15 evidence
+
+Base `72f745660b750c53ff5aeaae9b9489631382fd4b`, branch `codex/phase15-release-audit`, implementation `af50567`, [PR #15](https://github.com/tanakakao/robotorchan-mpc/pull/15). No other PR was open at the start.
+
+- [Guide](../docs/phase15.md), [example](../examples/phase15.ipynb), [audit and decisions](phase15-audit.md). Two runs of `python -m robotorchan_mpc.benchmark` agreed on every non-timing field. All 144 paths completed. OSQP and SLSQP mean costs differed by less than 2.1e−7 on each plant.
+- `python -m pytest -q tests/test_benchmark.py` passed 5 tests. `python -m pytest -q tests/test_release.py` passed 3. Linux `python -m pytest -q` passed 217 each on Python 3.11–3.13 with the existing Phase 5 BoTorch standardization warning. Python 3.11 with NumPy 1.26.0, SciPy 1.11.4 and OSQP 1.1.0 passed 136 via `-m "not gp"` with 7 skipped and 2 deselected.
+- Linux Python 3.12 executed examples 1–14 with `python scripts/check_notebooks.py` and the new example separately via nbclient. All 15 executed without errors. Ruff lint, format and `uvx ty check src` passed.
+- `python -m build --installer uv` and `uvx twine check dist/*` passed. Wheel and sdist each included all 27 source modules. Separate Python 3.12 environments installed each archive with pytest and passed 67 base tests before installing OSQP. Each passed `uv pip check` and the five benchmark tests with OSQP.
+- [Actions run 51934776203](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51934776203) passed all 14 jobs at `af50567`, including fast and pinned GP checks on Ubuntu and Windows Python 3.11–3.13 and separate archive installs on Ubuntu 3.12. See PR #15 for the final documentation revision.
+
 ## Limitations and next action
 
-Known loads, immediate voltage telemetry, simplified motor dynamics and a nominal estimator. The violation check is retrospective. No physical safety, stability, real-time or recursive feasibility guarantee. Primary literature verification and license approval remain open.
-
-Review Phase 14. After approval, Phase 15 covers benchmark provenance, cross-library comparison, release checks and the documentation audit.
+Review PR #15 and the [release decision](phase15-audit.md#release-decision). The planned phases end here. Owner approval of license, version and release scope remains open. Some external sources remain unverified. Research and simulation only, with no real-time, stability, safety or recursive feasibility guarantee.

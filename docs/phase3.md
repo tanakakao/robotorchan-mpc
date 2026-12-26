@@ -2,6 +2,8 @@
 
 Install the [qp extra](../README.md) and run the [closed-loop notebook](../examples/phase3.ipynb). The controller accepts the fixed-period float64 [Phase 2 problem](phase2.md). Importing the base package does not import OSQP.
 
+See [Phase 10](phase10.md) for linear prices and terminal bounds. The derivation here uses the default tracking objective.
+
 ## Sparse formulation
 
 The decision vector z stacks X, U and optionally s, flattening each block in time-major order. With N stages, the equality rows fix X[0] to the estimate and impose

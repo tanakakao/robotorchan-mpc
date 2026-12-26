@@ -43,10 +43,15 @@ def _evaluate(p: HorizonProblem, z: Array) -> tuple[float, Array, Array, Array]:
         weighted = changes @ c.S
         du += weighted
         du[:-1] -= weighted[1:]
+    if c.state_prices is not None:
+        dx += 0.5 * c.state_prices
+    if c.input_prices is not None:
+        du += 0.5 * c.input_prices
     gradient = 2 * (du.ravel() + dx.ravel() @ D.reshape(-1, z.size))
 
     # x0 is fixed and checked before optimization. SLSQP expects margins >= 0.
-    g = [X[1:] - p.state_bounds.lower, p.state_bounds.upper - X[1:]]
+    xmin, xmax = p.state_limits()
+    g = [X[1:] - xmin[1:], xmax[1:] - X[1:]]
     J = D[1:].reshape(-1, z.size)
     rows = [J, -J]
     if p.change_bounds is not None:
@@ -120,18 +125,46 @@ class NonlinearMPC:
                     return failed(SolveStatus.INFEASIBLE)
                 lo = np.tile(p.input_bounds.lower, len(guess))
                 hi = np.tile(p.input_bounds.upper, len(guess))
+                # Represent pinned terminal components once as equalities. Opposing
+                # active inequalities give SLSQP linearly dependent gradients.
+                terminal = p.terminal_bounds
+                eq = np.empty(0, dtype=int)
+                if terminal is not None:
+                    eq = (len(guess) - 1) * p.model.nx + np.flatnonzero(
+                        terminal.lower == terminal.upper
+                    )
+                constraints = []
+                block = len(guess) * p.model.nx
+                count = 2 * block + (2 * guess.size if p.change_bounds is not None else 0)
+                keep = np.ones(count, dtype=bool)
+                if eq.size > guess.size:
+                    # SLSQP cannot handle more equality rows than decision variables.
+                    return failed(SolveStatus.UNKNOWN)
+                if eq.size:
+                    keep[eq] = keep[eq + block] = False
+                    constraints.append(
+                        {
+                            "type": "eq",
+                            "fun": lambda z: evaluate(z)[2][eq],
+                            "jac": lambda z: evaluate(z)[3][eq],
+                        }
+                    )
+                if np.any(keep):
+                    constraints.append(
+                        {
+                            "type": "ineq",
+                            "fun": lambda z: evaluate(z)[2][keep],
+                            "jac": lambda z: evaluate(z)[3][keep],
+                        }
+                    )
                 result = minimize(
                     lambda z: evaluate(z)[0],
                     np.clip(guess.ravel(), lo, hi),
                     method="SLSQP",
                     jac=lambda z: evaluate(z)[1],
                     bounds=Bounds(lo, hi),
-                    constraints={
-                        "type": "ineq",
-                        "fun": lambda z: evaluate(z)[2],
-                        "jac": lambda z: evaluate(z)[3],
-                    },
-                    options={"maxiter": self.max_iter, "ftol": 1e-10},
+                    constraints=constraints,
+                    options={"maxiter": self.max_iter, "ftol": 1e-13 if eq.size else 1e-10},
                 )
                 iterations = int(getattr(result, "nit", 0))
                 check_time()

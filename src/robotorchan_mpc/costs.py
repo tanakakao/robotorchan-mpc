@@ -1,4 +1,4 @@
-"""Finite-horizon tracking cost in physical coordinates."""
+"""Finite-horizon tracking and economic cost in physical coordinates."""
 
 from dataclasses import dataclass
 
@@ -33,12 +33,14 @@ def _weight(name: str, matrix: Array, size: int | None = None) -> Array:
 
 @dataclass(frozen=True, eq=False)
 class QuadraticCost:
-    """Stage state Q, input R, terminal state P and optional input-change S."""
+    """Tracking weights Q, R, P, optional change weight S and absolute linear prices."""
 
     Q: Array
     R: Array
     P: Array
     S: Array | None = None
+    state_prices: Array | None = None
+    input_prices: Array | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "Q", _weight("Q", self.Q))
@@ -47,9 +49,22 @@ class QuadraticCost:
         if self.S is not None:
             object.__setattr__(self, "S", _weight("S", self.S, len(self.R)))
 
+        for name, width in (("state_prices", len(self.Q)), ("input_prices", len(self.R))):
+            prices = getattr(self, name)
+            if prices is not None:
+                object.__setattr__(self, name, snapshot(check(name, prices, None, width)))
+
+    def check_horizon(self, n: int) -> None:
+        """Require one price per state including the terminal row, or per input."""
+        if self.state_prices is not None and len(self.state_prices) != n + 1:
+            raise ValueError("state_prices must have N+1 rows")
+        if self.input_prices is not None and len(self.input_prices) != n:
+            raise ValueError("input_prices must have N rows")
+
     def evaluate(self, X: Array, U: Array, *, x_ref: Array, u_ref: Array, previous: Array) -> float:
-        """Sum unscaled quadratic forms, using P alone for the final state error."""
+        """Sum quadratic penalties and signed prices on absolute states and inputs."""
         check("U", U, None, self.R.shape[0])
+        self.check_horizon(len(U))
         check("X", X, len(U) + 1, self.Q.shape[0])
         check("x_ref", x_ref, *X.shape)
         check("u_ref", u_ref, *U.shape)
@@ -58,6 +73,10 @@ class QuadraticCost:
             x, u = X - x_ref, U - u_ref
             total = np.sum((x[:-1] @ self.Q) * x[:-1]) + np.sum((u @ self.R) * u)
             total += x[-1] @ self.P @ x[-1]
+            if self.state_prices is not None:
+                total += np.sum(self.state_prices * X)
+            if self.input_prices is not None:
+                total += np.sum(self.input_prices * U)
             if self.S is not None:
                 delta = input_changes(U, previous)
                 total += np.sum((delta @ self.S) * delta)

@@ -14,8 +14,9 @@ Last updated 2026-12-26 UTC.
 | 8 State estimation | Merged in [PR #8](https://github.com/tanakakao/robotorchan-mpc/pull/8) |
 | 9 Adaptive MPC | Integrated into main via PR #10 after [PR #9](https://github.com/tanakakao/robotorchan-mpc/pull/9) |
 | 10 Economic MPC | Merged in [PR #10](https://github.com/tanakakao/robotorchan-mpc/pull/10) |
-| 11 Offline controller tuning | Ready for review in [PR #11](https://github.com/tanakakao/robotorchan-mpc/pull/11) |
-| 12–15 | Not started |
+| 11 Offline controller tuning | Merged in [PR #11](https://github.com/tanakakao/robotorchan-mpc/pull/11) |
+| 12 Monitoring and fallback | Ready for review in [PR #12](https://github.com/tanakakao/robotorchan-mpc/pull/12) |
+| 13–15 | Not started |
 
 ## Phase 1 evidence
 
@@ -161,8 +162,21 @@ Base `5ac3570a8d2c0edf6e3083bad883e401e25d5dfb`, branch `codex/phase11-tuning`, 
 - Mean penalized test scores were 0.46292 manual, 0.49322 random and 0.87566 Bayesian. Manual and random finished 24/24. Bayesian finished 23/24. Separate replay of path 0, step 5 confirmed a disturbance of 0.099771 above the selected radius 0.097554, taking the state to 1.001819. No retuning followed. See the guide for paired intervals and the selected settings.
 - [Actions run 51920189714](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51920189714) at `418f84e` passed all nine jobs. Fast checks ran on Ubuntu and Windows 3.11–3.13, integration on both at 3.12 and distribution on Ubuntu 3.12. See PR #11 for the documentation follow-up.
 
+- PR #11 merged as `54ec061` after [all nine checks](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51920566079) passed. The Bayesian winner's held-out state violation remains a limitation of that experiment.
+
+## Phase 12 evidence
+
+Base `54ec061c4a675b7dd5895af3912e24c13106527a`, branch `codex/phase12-monitoring`, implementation `622c404`, [PR #12](https://github.com/tanakakao/robotorchan-mpc/pull/12). No other PR was open at the start.
+
+- [Guide and API](../docs/phase12.md) cover the decision clock, support, abstention, hysteresis, fallback provenance and full-horizon feasibility checks. `uv pip install -r requirements-anomaly.txt` installed robotorchan-anomaly 0.2.0 at `13f03cda14f3388636d4e3c33cc4991ff4855247`. The base install stays unchanged. Fast CI now includes the optional integration.
+- `python -m pytest -q tests/test_monitoring.py` passed 18 cases including ties, unsupported and late scores, event recovery, solver failure, terminal restrictions, infeasible alternatives and replay of actual applied inputs. Linux `python -m pytest -q` passed 178 tests each on Python 3.11–3.13 with the existing Phase 5 standardization warning. Lower-bound 3.11 passed 115 with 5 skipped and 2 deselected via `-m "not gp"`.
+- `ruff check .`, `ruff format --check .`, `uvx ty check src`, `python -m build --installer uv` and wheel dependency checks passed. The isolated 3.12 wheel passed 54 base tests and 18 monitoring tests after adding OSQP and the pinned anomaly integration.
+- [Notebook](../examples/phase12.ipynb) executed via nbclient on Linux Python 3.12, Xeon Platinum 8573C and OSQP 1.1.3. Deterministic motor replay produced 7 normal decisions, 3 alerts and 3 abstentions. All 13 nominal solves succeeded within their two-second deadline. The explicit policy selected 4 nominal and 9 checked ramp actions. Independent replay found no physical state, input or change violations above 1e−6.
+- An isolated false positive at 1 s triggered one ramp step. With no alternative supplied, the same replay stopped at 1 s without an action. Bias at 4 s opened an event at 5 s. Missing, delayed and unsupported diagnostics interrupted recovery. Three consecutive normal readings closed the event at 12 s.
+- [Actions run 51922635479](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51922635479) at `622c404` passed all nine jobs. The anomaly integration ran on Ubuntu and Windows 3.11–3.13, GP on both at 3.12 and base distribution checks on Ubuntu 3.12. See PR #12 for the documentation follow-up.
+
 ## Limitations and next action
 
-One seeded campaign with a sampled candidate pool. Equal candidate counts do not ensure equal wall time. The Bayesian winner violated the held-out state constraint. No guarantee of constraint satisfaction, stability or deployment safety. Primary literature verification and project license approval remain open.
+The replay assumes a trustworthy primary sensor and an accurate nominal model. The scripted scores do not establish statistical false-positive rates. The fallback check does not enforce a combined deadline or prove physical safety, stability or recursive feasibility. Primary literature verification and project license approval remain open.
 
-Review Phase 11. After approval, Phase 12 covers monitoring, anomalies, fault scenarios and degraded or fallback operation.
+Review Phase 12. After approval, Phase 13 covers information-aware control and matched nominal comparisons.

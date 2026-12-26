@@ -2,7 +2,11 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 14 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+**Phase 15 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+
+## Reproducing the comparisons
+
+Install the qp extra and run `python -m robotorchan_mpc.benchmark`. The [benchmark guide](docs/phase15.md) explains the matched simulation conditions, score intervals and failure counts. See the [example](examples/phase15.ipynb) and [release audit](docs-internal/phase15-audit.md).
 
 ## Virtual motor and sensor replay
 
@@ -89,7 +93,7 @@ See the [Phase 2 theory, guide and API](docs/phase2.md) and [notebook](examples/
 Install the QP and development extras for the fast checks.
 
 ```sh
-python -m pip install -e ".[qp,dev]"
+python -m pip install -e ".[qp,dev]" -r requirements-anomaly.txt
 python -m robotorchan_mpc.qp_probe
 python -m pytest -q -m "not gp"
 ruff check .

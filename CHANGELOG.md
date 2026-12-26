@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a paired OSQP, SciPy SLSQP and clipped LQR benchmark, notebook replay, local documentation checks and separate wheel and source archive tests. Expanded GP CI to Python 3.11–3.13.
+
 - Added a stateful DC motor, seeded sensor timing and a closed-loop replay with load changes, bias, dropout and actuator faults.
 
 - Added finite-action information-aware MPC, online Gaussian gain updates and a matched comparison of learning, prediction and cumulative control costs.

@@ -5,12 +5,17 @@ build-backend = "hatchling.build"
 [project]
 name = "robotorchan-mpc"
 version = "0.1.0.dev0"
-description = "Linear prediction, plan validation and numerical probes for MPC research"
+description = "Model predictive control, simulation and learning-based control research"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26,<3", "scipy>=1.11.4,<2"]
 
+[project.urls]
+Repository = "https://github.com/tanakakao/robotorchan-mpc"
+Documentation = "https://github.com/tanakakao/robotorchan-mpc/blob/main/README.md"
+
 [project.optional-dependencies]
+notebooks = ["nbclient>=0.10", "nbformat>=5", "ipykernel>=6"]
 qp = ["osqp>=1.1,<2"]
 dev = ["build>=1.2", "pytest>=8", "ruff>=0.11"]
 

@@ -2,7 +2,11 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 13 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+**Phase 14 research preview.** Solve linear and nonlinear tracking problems, combine calibrated physics with learned GP corrections and tighten linear plans under additive disturbances. Fallback requires an explicit, checked application policy. Research and simulation only.
+
+## Virtual motor and sensor replay
+
+Use `VirtualMotor` from `robotorchan_mpc.virtual_motor` with the base install. The [motor guide](docs/phase14.md) covers sampling, delivery, drive telemetry and faults. The [closed-loop notebook](examples/phase14.ipynb) requires the qp extra and pinned CPU integration.
 
 ## Information-aware MPC
 

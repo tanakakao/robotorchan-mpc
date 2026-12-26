@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a stateful DC motor, seeded sensor timing and a closed-loop replay with load changes, bias, dropout and actuator faults.
+
 - Added finite-action information-aware MPC, online Gaussian gain updates and a matched comparison of learning, prediction and cumulative control costs.
 
 - Added optional anomaly monitoring, event recovery, explicit fallback validation and a motor diagnostic replay covering false alarms and unavailable readings.

@@ -16,8 +16,9 @@ Last updated 2026-12-26 UTC.
 | 10 Economic MPC | Merged in [PR #10](https://github.com/tanakakao/robotorchan-mpc/pull/10) |
 | 11 Offline controller tuning | Merged in [PR #11](https://github.com/tanakakao/robotorchan-mpc/pull/11) |
 | 12 Monitoring and fallback | Merged in [PR #12](https://github.com/tanakakao/robotorchan-mpc/pull/12) |
-| 13 Information-aware control | Ready for review in [PR #13](https://github.com/tanakakao/robotorchan-mpc/pull/13) |
-| 14–15 | Not started |
+| 13 Information-aware control | Merged in [PR #13](https://github.com/tanakakao/robotorchan-mpc/pull/13) |
+| 14 Stateful virtual plant | Ready for review in [PR #14](https://github.com/tanakakao/robotorchan-mpc/pull/14) |
+| 15 | Not started |
 
 ## Phase 1 evidence
 
@@ -189,8 +190,21 @@ Base `bbbd3a4cddbe66c215fc882a05974452838ce4b4`, branch `codex/phase13-informati
 - At information weights 0 and 0.16 respectively, mean absolute gain error at 3 s was 0.193182 and 0.038277, final fixed-probe RMSE 0.014887 and 0.010788, and cumulative cost 0.286973 and 0.444816. The paired mean one-step RMSE change was −0.001617 (approximate 95% Student interval −0.004626 to 0.001392). See the guide for the complete comparison.
 - [Actions run 51930566188](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51930566188) at `6453c64` passed all nine jobs. Fast checks ran on Ubuntu and Windows 3.11–3.13, the pinned integration including Phase 13 on both at 3.12 and base distribution checks on Ubuntu 3.12. See PR #13 for the documentation follow-up.
 
+- PR #13 merged at `ef02e48` with [passing main CI](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51931338505). Its information reward remains approximate.
+
+## Phase 14 evidence
+
+Base `ef02e4879dcfe9c50c679920943cba99e046c408`, branch `codex/phase14-virtual-plant`, implementation `daab445`, [PR #14](https://github.com/tanakakao/robotorchan-mpc/pull/14). No other PR was open at the start.
+
+- [Guide and API](../docs/phase14.md) pair a base DC motor with Phase 8 estimation and Phase 3 MPC. The [twin audit and probe](phase14-twin-audit.md) confirmed a nonzero split-response discrepancy with public fixed-speed calls. The upstream experiment supports internal scheduled faults but exposes no stateful controlled continuation. No new dependency or upstream change was needed.
+- `python -m pytest -q tests/test_virtual_motor.py tests/test_motor_example.py` passed 16 tests including independent ODE integration, reset and noise replay, delayed sensor timing, prefix isolation, actuator failure and timeout. Linux `python -m pytest -q` passed 209 tests each on Python 3.11–3.13 with the existing Phase 5 BoTorch standardization warning. Lower-bound 3.11 passed 128 with 7 skipped and 2 deselected via `-m "not gp"`.
+- `uvx ty check src`, `python -m build --installer uv` and wheel dependency checks passed. An isolated Python 3.12 wheel passed 67 base tests including motor dynamics and 3 additional closed-loop tests after installing the pinned CPU integration and OSQP.
+- [Notebook](../examples/phase14.ipynb) ran via nbclient on Linux Python 3.12, Xeon Platinum 8573C, OSQP 1.1.3. A 10 V development case became infeasible near the 9 A current limit. The matched comparison used 8 V in both arms. Seeds 142–149 gave 16 complete 24-step paths with no two-second solve timeouts or physical violations. Mean speed estimation RMSE rose from 0.027479 to 0.053610 rad/s. Mean tracking RMSE rose from 6.233912 to 6.236974 rad/s including startup.
+- A separate seed 141 stress case started partial drive loss at tick 12. The delivered voltage changed by −4.1933 V against a 3 V limit. The replay recorded the violation and stopped. No fallback was applied.
+- [Initial Actions run](https://github.com/tanakakao/robotorchan-mpc/actions/runs/51931892369) flagged formatting in the audit code block added after the initial local checks. The documentation follow-up formats the probe and reruns Ruff lint and format checks. See the PR for the corrected CI revision.
+
 ## Limitations and next action
 
-Scalar state, exact readings, constant uncertain gain and independent Gaussian errors. The information reward approximates learning value. Optimality is limited to the finite set under nominal constraints. No Bayes-optimality, real-time, physical safety or recursive feasibility guarantee. Primary literature verification and project license approval remain open.
+Known loads, immediate voltage telemetry, simplified motor dynamics and a nominal estimator. The violation check is retrospective. No physical safety, stability, real-time or recursive feasibility guarantee. Primary literature verification and license approval remain open.
 
-Review Phase 13. After approval, Phase 14 covers a stateful virtual plant, sensor timing, fault replay and the optional twin integration audit.
+Review Phase 14. After approval, Phase 15 covers benchmark provenance, cross-library comparison, release checks and the documentation audit.

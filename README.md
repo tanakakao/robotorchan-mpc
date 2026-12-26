@@ -2,7 +2,13 @@
 
 Learning-based model predictive control and Bayesian control optimization.
 
-**Phase 5 research preview.** Solve linear and nonlinear tracking problems and use fitted Gaussian processes for nominal prediction. No automatic fallback or live equipment interface.
+**Phase 6 research preview.** Solve linear and nonlinear tracking problems and combine calibrated physical dynamics with learned GP corrections. No automatic fallback or live equipment interface.
+
+## Physical dynamics and GP residuals
+
+With the [pinned GP dependencies](#development-checks-and-phase-1-probes) installed, try `from robotorchan_mpc.tank_example import fit_tanks` and `models = fit_tanks()`. Compare `models.physical`, `models.gp` and `models.hybrid` on the same two-tank system. For nominal MPC, pass `models.hybrid.as_nonlinear()` to HorizonProblem.
+
+See the [calibration and residual model guide](docs/phase6.md) and [matched prediction notebook](examples/phase6.ipynb).
 
 ## GP dynamics
 

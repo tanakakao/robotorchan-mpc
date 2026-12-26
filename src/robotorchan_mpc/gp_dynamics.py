@@ -1,5 +1,6 @@
 """Optional differentiable GP prediction and a CPU float64 SciPy boundary."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -55,17 +56,32 @@ class GPDynamics:
     nx: int
     nu: int
     dt: float
-    target: Literal["next", "delta"]
+    target: Literal["next", "delta", "residual"]
     domain: Box
+    nominal: Callable[[Tensor, Tensor, float], Tensor] | None = None
+    output_map: Tensor | None = None
     _primed: bool = field(init=False, default=False, repr=False)
 
     def __post_init__(self) -> None:
         if type(self.nx) is not int or type(self.nu) is not int or min(self.nx, self.nu) < 1:
             raise ValueError("positive integer state and input dimensions required")
-        if scalar("dt", self.dt) <= 0 or self.target not in ("next", "delta"):
-            raise ValueError("expected positive dt and next or delta target")
-        if self.model.num_outputs != self.nx or len(self.domain.lower) != self.nx + self.nu:
-            raise ValueError("model outputs or feature bounds disagree with dimensions")
+        if scalar("dt", self.dt) <= 0 or self.target not in ("next", "delta", "residual"):
+            raise ValueError("expected positive dt and next, delta or residual target")
+        if len(self.domain.lower) != self.nx + self.nu:
+            raise ValueError("feature bounds disagree with dimensions")
+        if self.target == "residual":
+            if not callable(self.nominal):
+                raise ValueError("residual targets require a nominal next-state map")
+        elif self.nominal is not None:
+            raise ValueError("nominal map only applies to residual targets")
+        if self.output_map is None:
+            if self.model.num_outputs != self.nx:
+                raise ValueError("provide output_map for reduced outputs")
+        else:
+            matrix = _check("output_map", self.output_map, self.nx, self.model.num_outputs)
+            if matrix.requires_grad:
+                raise ValueError("output_map must be fixed")
+            object.__setattr__(self, "output_map", matrix.clone())
         for parameter in self.model.parameters():
             if parameter.dtype != torch.float64 or parameter.device.type != "cpu":
                 raise ValueError("expected CPU float64 model parameters")
@@ -96,12 +112,19 @@ class GPDynamics:
         return posterior
 
     def step(self, x: Tensor, u: Tensor) -> Tensor:
-        """Latent posterior mean in state units, with the identity added for increments."""
+        """Compose the mapped GP mean with the declared deterministic baseline."""
         self._require_eval()
         features = self._features(x, u)
         posterior = self._posterior(features[None, :])
-        mean = _check("mean", posterior.mean, 1, self.nx)[0]
-        return _check("next state", mean + x if self.target == "delta" else mean, self.nx)
+        mean = _check("mean", posterior.mean, 1, self.model.num_outputs)[0]
+        if self.output_map is not None:
+            mean = self.output_map @ mean
+        if self.nominal is not None:
+            base = _check("nominal", self.nominal(x, u, self.dt), self.nx)
+            mean = base + mean
+        elif self.target == "delta":
+            mean = x + mean
+        return _check("next state", mean, self.nx)
 
     def rollout(self, x0: Tensor, U: Tensor) -> Tensor:
         """Compose posterior means without propagating a distribution."""
@@ -116,25 +139,29 @@ class GPDynamics:
     def linearized_rollout(self, x0: Tensor, U: Tensor) -> LinearizedPrediction:
         """First-order GP uncertainty along the nominal path, conditional on exact x0."""
         X = self.rollout(x0, U)
-        n, d = len(U), self.nx
+        n, d, r = len(U), self.nx, self.model.num_outputs
         features = torch.cat((X[:-1], U), dim=1)
         distribution = self._posterior(features).distribution
         if isinstance(distribution, MultitaskMultivariateNormal):
             # Paired indexing handles both task-major and interleaved GPyTorch layouts.
-            times = torch.arange(n).repeat_interleave(d)
-            outputs = torch.arange(d).repeat(n)
+            times = torch.arange(n).repeat_interleave(r)
+            outputs = torch.arange(r).repeat(n)
             distribution = distribution[times, outputs]
         if not isinstance(distribution, MultivariateNormal):
             raise TypeError("a Gaussian posterior is required")
-        K = _covariance(distribution.covariance_matrix, n * d)
+        K = _covariance(distribution.covariance_matrix, n * r)
         # Map one jointly distributed latent residual vector to state perturbations.
-        identity = torch.eye(n * d, dtype=X.dtype, device=X.device)
-        rows = [X.new_zeros((d, n * d))]
+        injection = (
+            torch.eye(n * d, dtype=X.dtype, device=X.device)
+            if self.output_map is None
+            else torch.kron(torch.eye(n, dtype=X.dtype, device=X.device), self.output_map)
+        )
+        rows = [X.new_zeros((d, n * r))]
         for k in range(n):
             A = torch.autograd.functional.jacobian(
                 lambda x, u=U[k]: self.step(x, u), X[k], create_graph=torch.is_grad_enabled()
             )
-            rows.append(A @ rows[-1] + identity[k * d : (k + 1) * d])
+            rows.append(A @ rows[-1] + injection[k * d : (k + 1) * d])
         L = torch.cat(rows)
         joint = _covariance(L @ K @ L.T, (n + 1) * d)
         marginal = torch.stack([joint[i : i + d, i : i + d] for i in range(0, len(joint), d)])

@@ -2,13 +2,13 @@
 
 Install the [pinned CPU integration](../README.md#development-checks-and-phase-1-probes). The [notebook](../examples/phase5.ipynb) fits an increment model, differentiates predictions and compares nominal MPC with the same controller using known dynamics. The base package does not import Torch.
 
-For a GP-only test run without OSQP, install pytest and run `python -m pytest -q tests/test_gp.py tests/test_gp_dynamics.py`. Selecting by marker across the entire suite also imports the QP tests during collection.
+For a GP-only test run without OSQP, install pytest and run `python -m pytest -q tests/test_gp.py tests/test_gp_dynamics.py tests/test_hybrid.py`. Selecting by marker across the entire suite also imports the QP tests during collection.
 
 ## Model contract
 
 Import `GPDynamics(model, nx, nu, dt, target, domain)` from `robotorchan_mpc.gp_dynamics`. Pass a freshly fitted model in evaluation mode and leave its parameters, transforms and training data fixed. Create a new adapter and model version after any update. Use CPU float64 throughout. The pinned robotorchan SingleTaskGP and SingleTaskVariationalGP are tested via the public BoTorch posterior. The supported contract requires an unbatched Gaussian GPyTorchPosterior. Exact multi-output and scalar variational models have runtime coverage.
 
-Each query concatenates the state and input in that order. The domain is a finite Box of length nx + nu in original units, including its endpoints. Supply bounds for which the model is intended to be used. Inclusion alone does not establish training support. The autonomous model represents one fixed period dt in seconds. No time or forcing channels are inferred. Outputs follow state order. Derivative targets and arbitrary feature maps are outside this interface.
+Each query concatenates the state and input in that order. The domain is a finite Box of length nx + nu in original units, including its endpoints. Supply bounds for which the model is intended to be used. Inclusion alone does not establish training support. The autonomous model represents one fixed period dt in seconds. No time or forcing channels are inferred. By default outputs follow state order. [Phase 6](phase6.md) adds a fixed output map and a residual target. Derivative targets and arbitrary feature maps are outside this interface.
 
 - For target `next`, the posterior mean is the predicted next state.
 - For target `delta`, add the current state to the predicted increment. Differentiation includes the identity term. The initial state is treated as exactly known.
